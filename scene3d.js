@@ -1,5 +1,5 @@
 /* Explainable Hire 3D — WebGL scenes (Three.js):
-   1) hero thermal terrain that heats under the cursor
+   1) hero thermal terrain that heats under the cursor, plus a particle portrait that morphs into section shapes on scroll
    2) AniLarm: orbitable thermal car with a steerable warm animal + tracked detection box
    3) PIMCO: floating 3D data pipeline with packets flowing along curves
    If this module fails to load, app.js keeps running the 2D versions. */
@@ -123,6 +123,363 @@ function groundHit(e, s, plane) {
   pts.position.y = -1.5;
   s.scene.add(pts);
   s.fit();
+
+  /* ---- one particle cloud living inside the terrain scene (same thermal palette, additive):
+          hero → the profile-photo portrait in the right gutter (≥1680px), rising out of the waves,
+          then, as you scroll, it morphs (centred behind the content, like DNA-glass) into a neural network (Work), a torus knot (Experience)
+          graduation cap (Education), gear with a </> glyph (Toolkit), fanned pages (Papers), star (Honors) and an orb (Contact) ---- */
+  const portrait = (() => {
+    const WIDE = 1680, MIN = 0, N = small ? 14000 : 28000; // portrait: right gutter when wide, beside the name on single-column layouts
+    const st = { group: null, mat: null, mouse: new THREE.Vector2(99, 99), prog: 0, hasFace: false };
+    const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+    const readPixels = (img, W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H); return x.getImageData(0, 0, W, H).data; };
+    const boxBlur = (src, W, H, r) => {
+      const tmp = new Float32Array(W * H), out = new Float32Array(W * H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let q = 0, c = 0; for (let k = -r; k <= r; k++) { const xx = x + k; if (xx >= 0 && xx < W) { q += src[y * W + xx]; c++; } } tmp[y * W + x] = q / c; }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let q = 0, c = 0; for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < H) { q += tmp[yy * W + x]; c++; } } out[y * W + x] = q / c; }
+      return out;
+    };
+    // seeded random so the shapes are the same on every visit
+    let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    function network() {
+      const layers = [5, 8, 10, 8, 4], nodes = [];
+      layers.forEach((count, li) => { const x = (li - 2) * 1.45; for (let k = 0; k < count; k++) { const a = k / count * Math.PI * 2, r = .35 + count * .11; nodes.push({ li, p: [x, Math.cos(a) * r, Math.sin(a) * r] }); } });
+      const by = layers.map((_, li) => nodes.filter(n => n.li === li)), a = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        if (i % 5 < 2) { const n = nodes[Math.floor(rnd() * nodes.length)].p; a[i * 3] = n[0] + gauss() * .06; a[i * 3 + 1] = n[1] + gauss() * .06; a[i * 3 + 2] = n[2] + gauss() * .06; }
+        else { const li = Math.floor(rnd() * 4), A = by[li][Math.floor(rnd() * by[li].length)].p, B = by[li + 1][Math.floor(rnd() * by[li + 1].length)].p, t = rnd();
+          for (let k = 0; k < 3; k++) a[i * 3 + k] = A[k] + (B[k] - A[k]) * t + gauss() * .006; }
+      }
+      return a;
+    }
+    function torusKnot() {
+      const a = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        const t = i / N * Math.PI * 2, r = .62 * (2 + Math.cos(3 * t)), tube = .17 + rnd() * .05, u = rnd() * Math.PI * 2;
+        a[i * 3] = r * Math.cos(2 * t) + Math.cos(u) * tube * .9 + gauss() * .01; a[i * 3 + 1] = r * Math.sin(2 * t) + Math.sin(u) * tube * .9; a[i * 3 + 2] = .62 * -Math.sin(3 * t) + Math.cos(u + 1.3) * tube;
+      }
+      return a;
+    }
+    function gearCode() { // Toolkit: a gear with a </> code glyph in its hub
+      const a = new Float32Array(N * 3), T = 12, R0 = 1.55, R1 = 1.95, Ri = 1.05, th = .22;
+      // gear outline as a closed polyline: teeth are trapezoids around the rim
+      const P = [];
+      for (let k = 0; k < T; k++) {
+        const b = k / T * Math.PI * 2, w = Math.PI * 2 / T;
+        [[0, R0], [.18, R0], [.3, R1], [.7, R1], [.82, R0]].forEach(([f, r]) => P.push([Math.cos(b + f * w) * r, Math.sin(b + f * w) * r]));
+      }
+      const L = P.map((p, k) => Math.hypot(P[(k + 1) % P.length][0] - p[0], P[(k + 1) % P.length][1] - p[1])), tot = L.reduce((x, y) => x + y, 0);
+      const glyph = [[[-.42, .38], [-.78, 0]], [[-.78, 0], [-.42, -.38]], [[.42, .38], [.78, 0]], [[.78, 0], [.42, -.38]], [[.16, .5], [-.16, -.5]]];
+      for (let i = 0; i < N; i++) {
+        const m = rnd(); let x, y, z;
+        if (m < .5) { // rim with teeth, front/back faces and the side wall between them
+          let d = rnd() * tot, k = 0; while (d > L[k]) { d -= L[k]; k++; }
+          const A = P[k], B = P[(k + 1) % P.length], t = d / L[k];
+          x = A[0] + (B[0] - A[0]) * t; y = A[1] + (B[1] - A[1]) * t; z = rnd() < .7 ? (rnd() < .5 ? -th : th) : (rnd() * 2 - 1) * th;
+        } else if (m < .68) { // inner ring
+          const an = rnd() * Math.PI * 2, r = Ri + gauss() * .02; x = Math.cos(an) * r; y = Math.sin(an) * r; z = rnd() < .5 ? -th : th;
+        } else if (m < .8) { // faint web between the ring and the rim
+          const an = rnd() * Math.PI * 2, r = Ri + rnd() * (R0 - Ri); x = Math.cos(an) * r; y = Math.sin(an) * r; z = (rnd() < .5 ? -th : th) * .9;
+        } else { // </> glyph floating in the hub
+          const sg = glyph[Math.floor(rnd() * glyph.length)], t = rnd();
+          x = sg[0][0] + (sg[1][0] - sg[0][0]) * t; y = sg[0][1] + (sg[1][1] - sg[0][1]) * t; z = gauss() * .03;
+        }
+        a[i * 3] = x + gauss() * .012; a[i * 3 + 1] = y + gauss() * .012; a[i * 3 + 2] = z + gauss() * .012;
+      }
+      return a;
+    }
+    function gradCap() { // Education: a graduation cap — square board, skull cap, button and swinging tassel
+      const a = new Float32Array(N * 3), h = 1.7, top = .55;
+      for (let i = 0; i < N; i++) {
+        const m = rnd(); let x, y, z;
+        if (m < .42) { // board: a square seen as a diamond, edges denser than the surface
+          const u = rnd() * 2 - 1, v = rnd() * 2 - 1, e = rnd() < .45;
+          const uu = e ? Math.sign(u) : u, vv = e ? v : v; const [U, V] = e && rnd() < .5 ? [vv, uu] : [uu, vv];
+          const bx = U * h, bz = V * h; x = (bx - bz) * .7071; z = (bx + bz) * .7071; y = top + gauss() * (e ? .012 : .025);
+        } else if (m < .72) { // skull cap: a short flared band under the board
+          const an = rnd() * Math.PI * 2, t = rnd(), r = .95 + t * .15; x = Math.cos(an) * r; z = Math.sin(an) * r * .8; y = top - .08 - (1 - t) * .75;
+          if (rnd() < .3) { const rr = Math.sqrt(rnd()) * .95; x = Math.cos(an) * rr; z = Math.sin(an) * rr * .8; y = top - .83; }
+        } else if (m < .76) { // button on top
+          const an = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * .14; x = Math.cos(an) * r; z = Math.sin(an) * r; y = top + .05;
+        } else if (m < .8) { // cord from the button to the front corner
+          const t = rnd(); x = t * h * 1.414 * .98; z = 0; y = top + .04 + Math.sin(t * Math.PI) * .05;
+        } else { // tassel hanging from the corner, fringe fanning out at the bottom
+          const t = rnd(), cx = h * 1.414 * .98, len = 1.6;
+          if (t < .5) { x = cx + gauss() * .035; z = gauss() * .035; y = top - t / .5 * len * .5; }
+          else { const k = (t - .5) / .5; x = cx + gauss() * .1 * (.5 + k); z = gauss() * .1 * (.5 + k); y = top - len * .5 - k * len * .5; }
+        }
+        a[i * 3] = x + gauss() * .006; a[i * 3 + 1] = y - .1; a[i * 3 + 2] = z + gauss() * .006;
+      }
+      return a;
+    }
+    function pages() { // Papers: a fan of five sheets with lines of "text"
+      const a = new Float32Array(N * 3), W = 1.25, H = 1.65;
+      for (let i = 0; i < N; i++) {
+        const k = i % 5, ang = (k - 2) * .32, cx = (k - 2) * .95, cz = -Math.abs(k - 2) * .35;
+        let x, y; const m = rnd();
+        if (m < .3) { const e = rnd() * 2 * (W + H); x = e < W ? e : e < W + H ? W : e < 2 * W + H ? 2 * W + H - e : 0; y = e < W ? 0 : e < W + H ? e - W : e < 2 * W + H ? H : 2 * (W + H) - e; x -= W / 2; y -= H / 2; }
+        else if (m < .92) { const row = Math.floor(rnd() * 11); x = (rnd() * (row % 4 === 3 ? .55 : .9) - .45) * W * .9 + W * .02; y = H / 2 - .22 - row * .12; }
+        else { x = (rnd() - .5) * W; y = (rnd() - .5) * H; }
+        const c = Math.cos(ang), sn = Math.sin(ang);
+        a[i * 3] = cx + x * c + gauss() * .008; a[i * 3 + 1] = y + gauss() * .008 - Math.abs(k - 2) * .08; a[i * 3 + 2] = cz - x * sn;
+      }
+      return a;
+    }
+    function star() { // Honors: a five-point star inside a laurel-like ring
+      const a = new Float32Array(N * 3), P = [];
+      for (let k = 0; k < 10; k++) { const r = k % 2 ? .62 : 1.45, an = Math.PI / 2 + k * Math.PI / 5; P.push([Math.cos(an) * r, Math.sin(an) * r]); }
+      for (let i = 0; i < N; i++) {
+        const m = rnd();
+        if (m < .5) { const k = Math.floor(rnd() * 10), A = P[k], B = P[(k + 1) % 10], t = rnd(); a[i * 3] = A[0] + (B[0] - A[0]) * t + gauss() * .02; a[i * 3 + 1] = A[1] + (B[1] - A[1]) * t + gauss() * .02; a[i * 3 + 2] = gauss() * .05; }
+        else if (m < .72) { const k = Math.floor(rnd() * 10), A = P[k], B = P[(k + 1) % 10], u = rnd(), v = rnd() * (1 - u); a[i * 3] = A[0] * u + B[0] * v; a[i * 3 + 1] = A[1] * u + B[1] * v; a[i * 3 + 2] = gauss() * .12 * (1 - u - v); }
+        else { const an = rnd() * Math.PI * 2, r = 1.9 + gauss() * .05 + (Math.sin(an * 24) > .6 ? .12 : 0); a[i * 3] = Math.cos(an) * r; a[i * 3 + 1] = Math.sin(an) * r; a[i * 3 + 2] = gauss() * .04; }
+      }
+      return a;
+    }
+    function orb() { // Contact: a glowing sphere with an inner core
+      const a = new Float32Array(N * 3), golden = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < N; i++) {
+        const y = 1 - i / (N - 1) * 2, r = Math.sqrt(1 - y * y), t = golden * i, sh = i % 5 === 0 ? .55 + rnd() * .35 : 1 + gauss() * .015;
+        a[i * 3] = Math.cos(t) * r * 1.55 * sh; a[i * 3 + 1] = y * 1.55 * sh; a[i * 3 + 2] = Math.sin(t) * r * 1.55 * sh;
+      }
+      return a;
+    }
+    // left-gutter SHAP beeswarm: one row per feature, each dot an explained prediction, coloured by feature value.
+    // Its points belong to the same cloud as the portrait, so both flow into the section shapes together.
+    const isSwarm = i => i % 4 === 3;
+    function beeswarm(w, wf, val) {
+      const ROWS = 8, rows = Array.from({ length: ROWS }, (_, k) => ({ spread: 1.45 - k * .14, skew: (k % 2 ? -1 : 1) * (.35 - k * .03) }));
+      const bins = rows.map(() => new Map());
+      for (let i = 0; i < N; i++) {
+        if (!isSwarm(i)) continue;
+        const j = (i - 3) / 4, k = j % 40 === 0 ? -1 : j % ROWS; let x, y, v;
+        if (k < 0) { x = 0; y = (rnd() * 2 - 1) * 1.6; v = 0; } // the faint zero line
+        else {
+          const R = rows[k]; v = rnd();
+          x = (v - .5) * 2 * R.spread * .55 + R.skew * .4 + gauss() * .18 * R.spread; // high values push one way, low the other
+          x = Math.max(-1.75, Math.min(1.75, x));
+          const b = Math.round(x / .045), m = bins[k], c = (m.get(b) || 0) + 1; m.set(b, c); // stack dots where the row is dense
+          y = 1.4 - k * .4 + Math.max(-.16, Math.min(.16, Math.ceil(c / 2) * .022 * (c % 2 ? 1 : -1)));
+        }
+        w[i * 3] = x; w[i * 3 + 1] = y; w[i * 3 + 2] = 0;
+        wf[i * 3] = x * (1.3 + rnd() * .6); wf[i * 3 + 1] = -2.4 - rnd() * 1.4; wf[i * 3 + 2] = 0;
+        val[i] = v;
+      }
+    }
+    async function samplePortrait(pos, from, lum) {
+      let img, map; try { [img, map] = await Promise.all([loadImg('assets/portrait.jpg'), loadImg('assets/portrait-map.png')]); } catch (e) { return false; }
+      const W = 360, H = 400; let px, mp;
+      try { px = readPixels(img, W, H); mp = readPixels(map, W, H); } catch (e) { return false; } // file://
+      const M = new Float32Array(W * H), L = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) { M[i] = mp[i * 4] / 255; L[i] = (.2126 * px[i * 4] + .7152 * px[i * 4 + 1] + .0722 * px[i * 4 + 2]) / 255; }
+      const bl = boxBlur(boxBlur(L, W, H, 5), W, H, 5);
+      for (let i = 0; i < W * H; i++) L[i] = L[i] + .65 * (L[i] - bl[i]);
+      const vals = []; for (let i = 0; i < W * H; i += 3) if (M[i] > .5) vals.push(L[i]);
+      vals.sort((a, b) => a - b);
+      const lo = vals[Math.floor(vals.length * .02)], hi = vals[Math.floor(vals.length * .99)];
+      for (let i = 0; i < W * H; i++) L[i] = Math.pow(Math.min(1, Math.max(0, (L[i] - lo) / (hi - lo))), .9);
+      const wt = new Float32Array(W * H); let total = 0;
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const i = y * W + x; if (M[i] < .5) continue;
+        const gx = L[i - W + 1] + 2 * L[i + 1] + L[i + W + 1] - L[i - W - 1] - 2 * L[i - 1] - L[i + W - 1];
+        const gy = L[i + W - 1] + 2 * L[i + W] + L[i + W + 1] - L[i - W - 1] - 2 * L[i - W] - L[i - W + 1];
+        const edge = Math.min(1, Math.hypot(gx, gy) * .9);
+        const hx = (x - 180) / 100, hy = (y - 112) / 112, face = Math.exp(-(hx * hx + hy * hy) * 1.6);
+        const w = (.035 + Math.pow(L[i], 1.35) + .35 * edge) * (.4 + 3.2 * face);
+        wt[i] = w; total += w;
+      }
+      const cdf = new Float32Array(W * H); let acc = 0; for (let i = 0; i < W * H; i++) { acc += wt[i]; cdf[i] = acc; }
+      const sc = 3.3 / H;
+      for (let n = 0; n < N; n++) {
+        const r = Math.random() * total; let a = 0, b = W * H - 1;
+        while (a < b) { const m = (a + b) >> 1; if (cdf[m] < r) a = m + 1; else b = m; }
+        const x = (a % W) + Math.random(), y = Math.floor(a / W) + Math.random();
+        pos[n * 3] = (x - W / 2) * sc; pos[n * 3 + 1] = -(y - H / 2) * sc; pos[n * 3 + 2] = 0;
+        // start low, as if rising out of the waves
+        from[n * 3] = pos[n * 3] * (1.4 + Math.random() * .8); from[n * 3 + 1] = -2.2 - Math.random() * 1.4; from[n * 3 + 2] = 0;
+        lum[n] = L[a];
+      }
+      return true;
+    }
+    async function build() {
+      if (st.group || st.building) return; st.building = true;
+      const pos = new Float32Array(N * 3), from = new Float32Array(N * 3), lum = new Float32Array(N).fill(.5), rr = new Float32Array(N);
+      for (let i = 0; i < N; i++) rr[i] = rnd();
+      // one shape per section: Work, Experience, Education, Toolkit, Papers, Honors, Contact
+      const SH = [network(), torusKnot(), gradCap(), gearCode(), pages(), star(), orb()], B = SH[0];
+      const wpos = new Float32Array(N * 3), wfrom = new Float32Array(N * 3), wval = new Float32Array(N);
+      beeswarm(wpos, wfrom, wval);
+      st.hasFace = await samplePortrait(pos, from, lum);
+      if (!st.hasFace) for (let i = 0; i < N * 3; i++) { pos[i] = B[i] * .5; from[i] = B[i] * .5; }
+      // beeswarm points reuse the same attributes (WebGL caps the attribute count): aLS = (tone, side)
+      const ls = new Float32Array(N * 2);
+      for (let i = 0; i < N; i++) {
+        if (isSwarm(i)) { for (let c = 0; c < 3; c++) { pos[i * 3 + c] = wpos[i * 3 + c]; from[i * 3 + c] = wfrom[i * 3 + c]; } ls[i * 2] = wval[i]; ls[i * 2 + 1] = 1; }
+        else ls[i * 2] = lum[i];
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setAttribute('aFrom', new THREE.BufferAttribute(from, 3));
+      SH.forEach((a, i) => g.setAttribute('aS' + i, new THREE.BufferAttribute(a, 3)));
+      g.setAttribute('aLS', new THREE.BufferAttribute(ls, 2));
+      g.setAttribute('aR', new THREE.BufferAttribute(rr, 1));
+      st.mat = new THREE.ShaderMaterial({
+        // pure additive (colour and alpha), so particles that are faded out leave the page untouched
+        transparent: true, depthWrite: false, depthTest: false,
+        blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+        uniforms: {
+          uIn: { value: 0 }, uTime: { value: 0 }, uPx: { value: 2 }, uDpr: { value: 1 }, uProg: { value: 0 }, uFace: { value: 0 }, uDim: { value: 1 },
+          uPOff: { value: new THREE.Vector3() }, uPScale: { value: 1 }, uSScale: { value: 1 }, uSOff: { value: new THREE.Vector3(0, 0, -6) }, uSpin: { value: 0 }, uTilt: { value: .35 },
+          uWOff: { value: new THREE.Vector3() }, uWScale: { value: 1 }, uSw: { value: 0 },
+          uMouse: { value: st.mouse },
+        },
+        vertexShader: /* glsl */`
+          attribute vec3 aFrom, aS0, aS1, aS2, aS3, aS4, aS5, aS6; attribute vec2 aLS; attribute float aR;
+          uniform float uIn, uTime, uPx, uDpr, uProg, uPScale, uSScale, uSpin, uTilt, uWScale; uniform vec3 uPOff, uSOff, uWOff; uniform vec2 uMouse;
+          varying float vL; varying float vA; varying float vS; varying float vDepth; varying float vR; varying float vSide; varying float vV;
+          mat3 rotY(float a){ float c=cos(a), s=sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
+          mat3 rotX(float a){ float c=cos(a), s=sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
+          float ease(float x){ x = clamp(x, 0., 1.); return x * x * (3. - 2. * x); }
+          void main(){
+            float aL = aLS.x, aSide = aLS.y, aV = aLS.x;
+            // portrait, assembled out of the waves (camera space, right gutter)
+            float k = clamp(uIn * 1.7 - aR * .7, 0., 1.); k = k * k * (3. - 2. * k);
+            vec3 q = mix(aFrom, position, k);
+            q.xy += vec2(sin(uTime * 1.1 + aR * 40.), cos(uTime * .9 + aR * 31.)) * .006;
+            float low = smoothstep(-.55, -1.65, position.y);           // shoulders keep sinking back into the terrain
+            float ph = fract(uTime * .06 + aR * 3.);
+            q.y -= ph * ph * 1.1 * low * k;
+            q.x += sin(aR * 60.) * ph * .25 * low * k;
+            vec3 P = uPOff + q * uPScale;
+            // beeswarm points (left gutter): rise out of the waves, then breathe along their rows
+            float kw = clamp(uIn * 1.6 - aR * .6, 0., 1.); kw = kw * kw * (3. - 2. * kw);
+            vec3 qw = mix(aFrom, position, kw);
+            qw.x += sin(uTime * .7 + aR * 30.) * .025 * kw; qw.y += cos(uTime * .9 + aR * 21.) * .006;
+            P = mix(P, uWOff + qw * uWScale, aSide);
+            k = mix(k, kw, aSide); ph *= 1. - aSide;
+            // section shapes: staggered morph through the seven section shapes, gently swaying
+            float stg = aR * .35;
+            float s1 = ease(uProg * 1.35 - stg);
+            float w1 = ease((uProg - 1.) * 1.35 - stg), w2 = ease((uProg - 2.) * 1.35 - stg), w3 = ease((uProg - 3.) * 1.35 - stg),
+                  w4 = ease((uProg - 4.) * 1.35 - stg), w5 = ease((uProg - 5.) * 1.35 - stg), w6 = ease((uProg - 6.) * 1.35 - stg);
+            vec3 sh = mix(mix(mix(mix(mix(mix(aS0, aS1, w1), aS2, w2), aS3, w3), aS4, w4), aS5, w5), aS6, w6);
+            float sc = w2 * (1. - w3);   // so does the cap, so the board reads as a diamond from above
+            float inMotion = s1 * (1. - s1) + w1 * (1. - w1) + w2 * (1. - w2) + w3 * (1. - w3) + w4 * (1. - w4) + w5 * (1. - w5) + w6 * (1. - w6);
+            sh = rotY(inMotion * 2.2 * (aR - .5)) * sh;
+            float t = uTime * .6;
+            sh += .03 * vec3(sin(sh.y * 3.1 + t + aR * 6.28), sin(sh.z * 2.7 + t * 1.13), sin(sh.x * 2.9 + t * .87));
+            sh = rotY(uSpin) * rotX(uTilt + sc * .18) * sh;
+            vec3 S = uSOff + sh * uSScale;
+            vec3 p = mix(P, S, s1);
+            vec2 d = p.xy - uMouse; float f = exp(-dot(d, d) * mix(14. / (uPScale * uPScale), 3., s1)) * mix(.22 * uPScale, .25, s1);
+            p.xy += normalize(d + 1e-4) * f;
+            vL = aL; vS = s1; vR = aR; vSide = aSide; vV = aV;
+            vA = mix(k * (1. - ph * low * .95), 1., s1);
+            vDepth = clamp((-p.z - 4.5) / 3., 0., 1.);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+            // portrait: fine stipple; shapes: big soft bokeh dots like the DNA-glass version
+            float psP = mix(uPx * (1. + aL * 1.15), uPx * (1.7 + aR * .9), aSide);
+            float psS = uDpr * (3. + aR * 4.) * (5.6 / -p.z) * clamp(uSScale / 1.07, .55, 1.);
+            gl_PointSize = mix(psP, psS, s1) + uPx * f * 6. / max(uPScale, .2);
+          }`,
+        fragmentShader: THERMAL + /* glsl */`
+          uniform float uFace, uDim, uSw; varying float vL; varying float vA; varying float vS; varying float vDepth; varying float vR; varying float vSide; varying float vV;
+          void main(){
+            float d = length(gl_PointCoord - .5); if (d > .5) discard;
+            // portrait: tone follows the photo
+            float aP = smoothstep(.5, .05, d) * mix((.3 + vL * 1.05) * uFace, (.55 + vV * .6) * uSw, vSide);
+            // shapes: soft embers in the thermal palette, nearer = warmer and brighter
+            float aS = smoothstep(.5, .05, d) * (.75 - vDepth * .38) * (exp(-d * d * 28.) * 1.6 + .25);
+            float a = vA * uDim * mix(aP, aS, vS);
+            vec3 col = mix(mix(thermal(.5 + vL * .5), thermal(.38 + vV * .58), vSide), thermal(.7 + (1. - vDepth) * .26), vS);
+            gl_FragColor = vec4(col * a, min(1., a));
+          }`,
+      });
+      st.group = new THREE.Points(g, st.mat);
+      st.group.frustumCulled = false;
+      s.camera.add(st.group); s.scene.add(s.camera);
+      st.t0 = null;
+    }
+    if (innerWidth >= MIN) build();
+    addEventListener('resize', () => { if (innerWidth >= MIN) build(); });
+    let ptr = null;
+    addEventListener('pointermove', e => { ptr = e; }, { passive: true });
+    // single-column hero (≤1020px): the empty space right of the name, from the eyebrow down to the role line
+    let slot = null, slotN = 0;
+    const heroSlot = () => {
+      const h1 = document.querySelector('.hero h1'), eb = document.querySelector('.hero .eyebrow'), role = document.querySelector('.hero .role'), copy = document.querySelector('.hero-copy');
+      if (!h1 || !copy) return null;
+      const txt = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+      const a = txt(h1), b = eb ? txt(eb) : a, c = copy.getBoundingClientRect();
+      const top = Math.min(a.top, b.top), bot = role ? role.getBoundingClientRect().bottom : a.bottom;
+      return { left: Math.max(a.right, b.right) + 14, right: Math.min(innerWidth - 10, c.right + 8), top: top + scrollY, bot: bot + scrollY };
+    };
+    addEventListener('resize', () => { slot = null; });
+    // scroll → morph progress: hold each section's shape, morph to the next in the last part of the section
+    const keys = ['#evidence', '#experience', '#education', '#toolkit', '#papers', '#honors', '#contact'];
+    const progress = () => {
+      const y = scrollY + innerHeight * .45;
+      const tops = [0, ...keys.map(k => { const el = document.querySelector(k); return el ? el.getBoundingClientRect().top + scrollY : 1e9; })];
+      if (scrollY >= document.documentElement.scrollHeight - innerHeight - 4) return tops.length - 1; // page bottom: final shape
+      if (y < tops[1]) return Math.min(1, scrollY / (innerHeight * .75)); // hero: portrait → network as the hero scrolls away
+      // each section holds its shape; the morph to the next is centred on the section boundary (works for short sections too)
+      let p = 1;
+      for (let i = 2; i < tops.length; i++) {
+        const span = Math.min(innerHeight * .4, (tops[i] - tops[i - 1]) * .5);
+        p += Math.min(1, Math.max(0, (y - (tops[i] - span * .5)) / span));
+      }
+      return p;
+    };
+    return (t, dt) => {
+      if (!st.group) return;
+      const on = innerWidth >= MIN; st.group.visible = on; if (!on) return;
+      if (st.t0 === null) st.t0 = t;
+      const D = 6, halfH = D * Math.tan(THREE.MathUtils.degToRad(s.camera.fov / 2)), halfW = halfH * s.camera.aspect;
+      // portrait in the gutter right of the 1200px content column, scrolling away with the hero
+      const gutter = (innerWidth - 1200) / 2;
+      let cxPx = innerWidth / 2 + 600 + gutter / 2, hPx = Math.min(innerHeight * .6, gutter * 1.02), cyPx = innerHeight * .45 - scrollY;
+      let face = innerWidth >= WIDE;
+      if (innerWidth <= 1020) { // single-column hero: fit the portrait beside the name
+        if (!slot || ++slotN % 30 === 0) slot = heroSlot();
+        if (slot) {
+          const w = slot.right - slot.left, h = slot.bot - slot.top;
+          hPx = Math.min(h * 1.08, w / .8); cxPx = (slot.left + slot.right) / 2; cyPx = (slot.top + slot.bot) / 2 - scrollY;
+          face = hPx > 110;
+        } else face = false;
+      }
+      const pscale = Math.max(.05, (hPx / innerHeight) * 2 * halfH / 3.3);
+      const u = st.mat.uniforms;
+      u.uPOff.value.set((cxPx / innerWidth * 2 - 1) * halfW, -(cyPx / innerHeight * 2 - 1) * halfH, -D);
+      u.uPScale.value = pscale;
+      u.uFace.value = st.hasFace && face ? 1 : 0;
+      // beeswarm in the left gutter, also scrolling away with the hero
+      const wh = Math.min(innerHeight * .5, gutter * .9), wy = innerHeight * .48 - scrollY;
+      u.uWOff.value.set((gutter / 2 / innerWidth * 2 - 1) * halfW, -(wy / innerHeight * 2 - 1) * halfH, -D);
+      u.uWScale.value = Math.max(.05, (wh / innerHeight) * 2 * halfH / 3.3);
+      u.uSw.value = innerWidth >= WIDE ? 1 : 0;
+      // shapes span most of the viewport width, behind the content
+      // section shapes sit centred behind the content, like the DNA-glass version
+      u.uSOff.value.set(0, 0, -D);
+      st.prog += (progress() - st.prog) * (1 - Math.pow(.02, dt));
+      u.uProg.value = st.prog;
+      // per-shape size: Work, Experience and Papers sit behind big glass panels, so their shapes
+      // are large enough to spill past them; Education, Toolkit, Honors and Contact keep the smaller size
+      const BIG = [1, 1, 0, 0, 1, 0, 0], k = Math.min(6, Math.max(0, st.prog - 1)), k0 = Math.floor(k), k1 = Math.min(6, k0 + 1);
+      const big = BIG[k0] + (BIG[k1] - BIG[k0]) * (k - k0);
+      const fitW = 2 * halfW / 5.2; // narrow / portrait screens: keep shapes within the screen width
+      u.uSScale.value = Math.min(innerWidth < 1200 ? .62 + big * .23 : .72 + big * .4, fitW * (big ? 1.12 : .92));
+      // gentle sway rather than a full spin, so flat shapes (cap, gear, pages, star) never turn edge-on
+      u.uSpin.value = (reduce ? 0 : Math.sin(t * .18) * .45) + (ptr ? (ptr.clientX / innerWidth - .5) * .5 : 0);
+      u.uTilt.value = .35 + (ptr ? (ptr.clientY / innerHeight - .5) * .3 : 0);
+      u.uIn.value = reduce ? 1 : Math.min(1, (t - st.t0) / 2.8);
+      u.uTime.value = reduce ? 0 : t;
+      u.uPx.value = Math.max(1.1, hPx / 340) * Math.min(devicePixelRatio || 1, 2);
+      u.uDpr.value = Math.min(devicePixelRatio || 1, 2);
+      u.uDim.value = 1;
+      if (ptr) st.mouse.lerp(new THREE.Vector2((ptr.clientX / innerWidth * 2 - 1) * halfW, -(ptr.clientY / innerHeight * 2 - 1) * halfH), 1 - Math.pow(.001, dt));
+    };
+  })();
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1.5);
   let mx = 0, my = 0, lastMove = -9, target = new THREE.Vector3(99, 0, 99);
   addEventListener('pointermove', e => {
@@ -135,10 +492,11 @@ function groundHit(e, s, plane) {
     mat.uniforms.uMouse.value.lerp(target, 1 - Math.pow(.002, dt));
     const heatT = t - lastMove < 1.6 ? 1 : 0;
     mat.uniforms.uHeat.value += (heatT - mat.uniforms.uHeat.value) * (1 - Math.pow(.05, dt));
-    mat.uniforms.uFade.value = Math.max(.16, 1 - scrollY / (innerHeight * .9)) * (innerWidth < 700 ? .4 : .72);
+    mat.uniforms.uFade.value = Math.max(.12, 1 - scrollY / (innerHeight * .9)) * (innerWidth < 700 ? .3 : .45);
     s.camera.position.x += (mx * .9 - s.camera.position.x) * (1 - Math.pow(.02, dt));
     s.camera.position.y += (2.1 - my * .5 - s.camera.position.y) * (1 - Math.pow(.02, dt));
-    s.camera.lookAt(0, -.4, 0);
+    s.camera.lookAt(0, .6, 0); // aim higher so the wave horizon sits around the middle of the hero (button level)
+    portrait(t, dt); // portrait + beeswarm, one cloud that morphs through the section shapes
   };
 }
 

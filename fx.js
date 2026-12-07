@@ -69,10 +69,10 @@
 
   /* 3D tilt + glare */
   document.querySelectorAll('.tilt').forEach(el => {
-    const max = el.classList.contains('predict') ? 7 : el.classList.contains('case') ? 3.2 : 5;
+    const max = el.classList.contains('predict') ? 7 : el.classList.contains('case') ? 3.2 : el.classList.contains('panel') ? 2.4 : 5;
     const glare = document.createElement('span'); glare.className = 'glare'; el.appendChild(glare);
     el.addEventListener('pointermove', e => {
-      if (!el.classList.contains('in')) return;
+      if (el.classList.contains('reveal') && !el.classList.contains('in')) return; // panels have no reveal of their own
       if (e.target.closest('.case-demo, .proto')) { reset(); return; }
       const r = el.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -105,7 +105,9 @@
   const chips = TOOLS.map((t, i) => { const s = document.createElement('span'); s.textContent = t; rot.appendChild(s); return { el: s, a: i * 360 / TOOLS.length }; });
   let R = 0;
   const layout = () => {
-    R = Math.min(560, host.clientWidth * .46);
+    // big enough that the chips never overlap: on narrow screens the ring is wider than the screen and its sides fade out
+    const cw = (chips[0] ? chips[0].el.offsetWidth : 132) + 12;
+    R = Math.max(Math.min(560, host.clientWidth * .46), chips.length * cw / (2 * Math.PI));
     chips.forEach(c => { c.el.style.transform = `rotateY(${c.a}deg) translateZ(${R}px)`; });
   };
   new ResizeObserver(layout).observe(host); layout();
