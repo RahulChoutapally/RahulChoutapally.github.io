@@ -167,8 +167,8 @@ h1 { font: 600 clamp(58px, 8vw, 116px)/.92 var(--display); letter-spacing: -.035
 .papers { list-style: none; margin: 0; padding: 0; }
 .papers li { border-top: 1px solid var(--line); }
 .papers li:last-child { border-bottom: 1px solid var(--line); }
-.papers a, .papers .nolink { display: grid; grid-template-columns: 230px 1fr 30px; gap: 24px; align-items: baseline; padding: 22px 6px; text-decoration: none; transition: background .2s, padding .2s; }
-.papers a:hover { background: rgba(255,255,255,.03); padding-left: 14px; }
+.papers > li > a, .papers .nolink { display: grid; grid-template-columns: 230px 1fr 30px; gap: 24px; align-items: baseline; padding: 22px 6px; text-decoration: none; transition: background .2s, padding .2s; }
+.papers > li > a:hover { background: rgba(255,255,255,.03); padding-left: 14px; }
 .venue { font: 400 13px var(--mono); color: var(--ink-3); }
 .venue em { font-style: normal; color: var(--warm); margin-left: 6px; }
 .ttl { font: 500 18px/1.35 var(--display); }
@@ -206,7 +206,7 @@ h1 { font: 600 clamp(58px, 8vw, 116px)/.92 var(--display); letter-spacing: -.035
   .shap li { grid-template-columns: 1fr 34% 44px; gap: 8px; padding: 6px 4px; font-size: 12.5px; }
   .mini-grid, .tool-grid { grid-template-columns: 1fr; }
   .xp li { grid-template-columns: 1fr; gap: 6px; }
-  .papers a, .papers .nolink { grid-template-columns: 1fr; gap: 6px; }
+  .papers > li > a, .papers .nolink { grid-template-columns: 1fr; gap: 6px; }
   .arrow { display: none; }
   .feat li { grid-template-columns: 1fr 34% 40px; }
   .p-head .mono { font-size: 10.5px; }
@@ -282,8 +282,8 @@ h1.split .ch:hover { color: var(--hot); transition: color .2s; }
 
 /* papers: lift in 3D on hover */
 .papers { perspective: 1000px; }
-.papers a { transition: transform .35s cubic-bezier(.2,.8,.2,1), background .2s, padding .2s; }
-.papers a:hover { transform: rotateX(8deg) translateZ(14px); }
+.papers > li > a { transition: transform .35s cubic-bezier(.2,.8,.2,1), background .2s, padding .2s; }
+.papers > li > a:hover { transform: rotateX(8deg) translateZ(14px); }
 
 /* buttons: magnetic motion needs smooth return */
 .btn { transition: transform .35s cubic-bezier(.2,.8,.2,1), background .2s, border-color .2s; }
@@ -524,16 +524,38 @@ html, body { overflow-x: clip; }
 /* ---- publications: title → publisher, Read → PDF ---- */
 .papers .paper { display: grid; grid-template-columns: 230px 1fr auto; gap: 24px; align-items: center; padding: 18px 6px; transition: background .2s, padding .2s; }
 .papers .paper:hover { background: rgba(255,255,255,.03); padding-left: 14px; }
-.papers .paper a, .papers .paper a:hover { display: inline; padding: 0; transform: none; background: none; grid-template-columns: none; }
+.papers .paper a { text-decoration: none; }
 .papers .paper .ttl { color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.4; }
 .papers .paper .ttl:hover { color: var(--hot); }
 .p-acts { display: flex; align-items: center; gap: 8px; }
 .papers .paper .read { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px 7px 11px; border-radius: 10px; border: 1px solid rgba(232,162,90,.4); background: rgba(232,162,90,.08); color: var(--hot); font: 500 12.5px var(--mono); text-decoration: none; white-space: nowrap; transition: background .2s, border-color .2s, transform .2s; }
-.papers .paper .read:hover { background: var(--warm); border-color: var(--warm); color: #1b1006; transform: translateY(-1px); }
 .read svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .papers .paper .doi { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line-2); color: var(--ink-2); text-decoration: none; font-size: 14px; transition: color .2s, border-color .2s; }
 .papers .paper .doi:hover { color: var(--warm); border-color: rgba(232,162,90,.5); }
 @media (max-width: 900px) {
   .papers .paper { grid-template-columns: 1fr; gap: 8px; }
   .p-acts { margin-top: 4px; }
+}
+
+/* publications actions v2: one calm joined pill, no movement on hover */
+.papers .paper, .papers .paper:hover { padding: 18px 6px; transition: background .2s; }
+.papers .paper:hover { background: rgba(255,255,255,.025); }
+.p-acts { display: inline-flex; gap: 0; height: 34px; border: 1px solid var(--line-2); border-radius: 999px; overflow: hidden; background: rgba(22,20,18,.7); }
+.papers .paper .read, .papers .paper .read:hover,
+.papers .paper .doi, .papers .paper .doi:hover { transform: none; border: 0; border-radius: 0; height: 100%; display: inline-flex; align-items: center; justify-content: center; transition: background .2s, color .2s; }
+.papers .paper .read { gap: 7px; padding: 0 14px 0 13px; background: none; color: var(--ink-2); font: 500 12.5px var(--mono); }
+.papers .paper .doi { width: 36px; color: var(--ink-3); border-left: 1px solid var(--line-2); }
+.papers .paper .read:hover, .papers .paper .doi:hover { background: rgba(232,162,90,.14); color: var(--hot); }
+.papers .paper:hover .p-acts { border-color: rgba(232,162,90,.35); }
+.papers .paper .read svg { width: 14px; height: 14px; }
+
+/* PaciPhish: four model metrics + live service, one row */
+.metrics.m5 { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; }
+.metrics.m5 b { font-size: 27px; }
+.metrics.m5 .sep { padding-left: 22px; border-left: 1px solid var(--line-2); }
+@media (max-width: 520px) { .metrics.m5 .sep { padding-left: 0; border-left: 0; flex-basis: 100%; } }
+@media (max-width: 520px) {
+  .metrics.m5 { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px 10px; }
+  .metrics.m5 b { font-size: 24px; }
+  .metrics.m5 .sep { grid-column: 1 / -1; }
 }

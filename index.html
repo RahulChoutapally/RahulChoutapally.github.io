@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261206g">
+<link rel="stylesheet" href="styles.css?v=20261206p">
 </head>
 <body>
 
@@ -137,7 +137,7 @@
           <li>Deployed a <b>real-time web inference service</b>, adding WHOIS and HTML-content features to catch evasive phishing</li>
           <li>Published at IEEE CARS 2024 (Best Paper) and IEEE CAI 2025</li>
         </ul>
-        <div class="metrics"><div><b>99%</b><span>accuracy · precision · recall</span></div><div><b>96.87%</b><span>live web service</span></div></div>
+        <div class="metrics m5"><div><b>99%</b><span>accuracy</span></div><div><b>99%</b><span>precision</span></div><div><b>99%</b><span>recall</span></div><div><b>99%</b><span>F1</span></div><div class="sep"><b>96.87%</b><span>live web service</span></div></div>
         <div class="stack"><span>scikit-learn</span><span>SHAP</span><span>Feature engineering</span><span>REST inference</span></div>
       </div>
       <div class="case-demo">
@@ -160,21 +160,21 @@
       <div class="case-copy">
         <p class="case-tag">Data engineering for ML · Finance · Current role</p>
         <h3>PIMCO: the pipelines that feed the models</h3>
-        <p class="problem">Quant teams can only iterate as fast as their data arrives. Reporting was manual and the views were static.</p>
+        <p class="problem">Quant teams can only iterate as fast as their data arrives, and Power BI's built-in dashboards limited what portfolio managers could see and do.</p>
         <ul class="built">
           <li>Data models and <b>feature-extraction pipelines</b> for predictive analytics, shortening model-iteration cycles</li>
           <li>Large-scale <b>Snowflake + SQL ETL</b> for high-volume financial datasets, tuned for speed and freshness</li>
-          <li>Python-automated Power BI reporting and a <b>React dashboard</b> over REST APIs for portfolio managers</li>
+          <li>Python-automated Power BI reporting, plus a custom <b>React dashboard app</b> that reads Power BI datasets via <b>REST APIs</b> and the <b>XMLA endpoint</b>, beyond Power BI's built-in UI</li>
         </ul>
         <div class="metrics"><div><b>−35%</b><span>manual reporting</span></div><div><b>near-real-time</b><span>portfolio views</span></div></div>
-        <div class="stack"><span>Snowflake</span><span>SQL</span><span>Python</span><span>Power BI</span><span>React</span><span>REST</span></div>
+        <div class="stack"><span>Snowflake</span><span>SQL</span><span>Python</span><span>Power BI</span><span>React</span><span>REST</span><span>XMLA</span></div>
       </div>
       <div class="case-demo">
         <div class="demo-bar"><span>data flow</span><span class="warm">live</span></div>
-        <svg class="flow" viewBox="0 0 360 230" aria-label="Diagram: financial data flows through Snowflake ETL into feature pipelines, then to quant models and to automated reports and a React dashboard">
+        <svg class="flow" viewBox="0 0 360 230" aria-label="Diagram: financial data flows through Snowflake ETL into feature pipelines, then to quant models and Power BI reports, which a custom React dashboard reads via REST and XMLA">
           <defs>
             <path id="f1" d="M60 60 H150"/><path id="f2" d="M210 60 H290"/><path id="f3" d="M180 82 V140"/>
-            <path id="f4" d="M180 162 C180 190 110 190 90 190"/><path id="f5" d="M180 162 C180 190 250 190 272 190"/>
+            <path id="f4" d="M180 162 C180 190 110 190 90 190"/><path id="f5" d="M90 191 H272"/>
           </defs>
           <g class="edges"><use href="#f1"/><use href="#f2"/><use href="#f3"/><use href="#f4"/><use href="#f5"/></g>
           <g class="pkts">
@@ -191,7 +191,7 @@
             <g transform="translate(290 40)"><rect width="62" height="40" rx="9"/><text x="31" y="19">quant</text><text x="31" y="31" class="s">models</text></g>
             <g transform="translate(140 140)"><rect width="80" height="22" rx="7"/><text x="40" y="15">features</text></g>
             <g transform="translate(8 176)"><rect width="82" height="30" rx="8"/><text x="41" y="13">Power BI</text><text x="41" y="25" class="s">−35% manual</text></g>
-            <g transform="translate(272 176)"><rect width="80" height="30" rx="8"/><text x="40" y="13">React</text><text x="40" y="25" class="s">dashboard</text></g>
+            <g transform="translate(272 176)"><rect width="80" height="30" rx="8"/><text x="40" y="13">React</text><text x="40" y="25" class="s">REST · XMLA</text></g>
           </g>
         </svg>
         <div class="stage3d flow3d" id="flow3d"><canvas></canvas><div class="labels"></div></div>
@@ -222,7 +222,7 @@
       <h2>Where I've worked.</h2>
     </header>
     <ol class="xp">
-      <li class="reveal"><span class="when">Jul 2025 — now</span><div><h3>AI Business Intelligence Developer</h3><p class="org">PIMCO · Newport Beach, CA</p><p>Feature-extraction and ETL pipelines in Snowflake/SQL feeding predictive analytics for quant teams; automated reporting (−35% manual effort); React dashboard over REST APIs.</p></div></li>
+      <li class="reveal"><span class="when">Jul 2025 — now</span><div><h3>AI Business Intelligence Developer</h3><p class="org">PIMCO · Newport Beach, CA</p><p>Feature-extraction and ETL pipelines in Snowflake/SQL feeding predictive analytics for quant teams; automated reporting (−35% manual effort); custom React dashboard app over Power BI via REST + XMLA.</p></div></li>
       <li class="reveal"><span class="when">Aug — Dec 2024</span><div><h3>Graduate Research Assistant · Edge AI &amp; Computer Vision</h3><p class="org">University of the Pacific · Prof. Solomon Berhe</p><p>AniLarm: thermal-image animal detection at 97.83%, running offline on a Raspberry Pi; IoT security hardening per NIST IR 8259A.</p></div></li>
       <li class="reveal"><span class="when">Jun — Dec 2024</span><div><h3>Graduate Research Assistant · Machine Learning</h3><p class="org">University of the Pacific · Prof. Tapadhir Das</p><p>PaciPhish: explainable phishing-URL detection at 99% accuracy, precision and recall (Best Paper, IEEE CARS 2024), plus a real-time web inference service.</p></div></li>
       <li class="reveal"><span class="when">Nov 2020 — Aug 2022</span><div><h3>Systems Engineer</h3><p class="org">Tata Consultancy Services · Hyderabad</p><p>Led migration of 21 legacy enterprise apps to .NET/C# (+25% efficiency); subject-matter expert for production issues.</p></div></li>
@@ -351,10 +351,10 @@
   </section>
 </main>
 
-<script src="app.js?v=20261206g"></script>
-<script src="fx.js?v=20261206g"></script>
-<script src="sound.js?v=20261206g"></script>
+<script src="app.js?v=20261206p"></script>
+<script src="fx.js?v=20261206p"></script>
+<script src="sound.js?v=20261206p"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="scene3d.js?v=20261206g"></script>
+<script type="module" src="scene3d.js?v=20261206p"></script>
 </body>
 </html>

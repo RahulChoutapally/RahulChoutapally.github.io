@@ -269,7 +269,7 @@ function thermalMat(base, hot = 0, extra = '') {
     quant:    { p: [ 2.3, 1.5, -.5],  t: 'quant',     s: 'models' },
     features: { p: [  .3, -.4,  .7],  t: 'features',  s: 'extraction' },
     pbi:      { p: [-2.3, -1.8,  .2], t: 'Power BI',  s: '−35% manual' },
-    react:    { p: [ 2.5, -1.6,  .3], t: 'React',     s: 'dashboard' },
+    react:    { p: [ 2.5, -1.6,  .3], t: 'React app', s: 'REST · XMLA' },
   };
   const labels = box.querySelector('.labels');
   const nodeGeo = new THREE.BoxGeometry(1.35, .62, .62);
@@ -283,7 +283,7 @@ function thermalMat(base, hot = 0, extra = '') {
     const el = document.createElement('div'); el.className = 'lab' + (n.hot ? ' hot' : '');
     el.innerHTML = `<b>${n.t}</b><span>${n.s}</span>`; labels.appendChild(el); n.el = el;
   });
-  const E = [['data', 'snow'], ['snow', 'quant'], ['snow', 'features'], ['features', 'pbi'], ['features', 'react'], ['features', 'quant']];
+  const E = [['data', 'snow'], ['snow', 'quant'], ['snow', 'features'], ['features', 'pbi'], ['pbi', 'react'], ['features', 'quant']];
   const packetGeo = new THREE.SphereGeometry(.055, 12, 10), packetMat = new THREE.MeshBasicMaterial({ color: 0xf2cf92 });
   const flows = E.map(([a, b], i) => {
     const A = new THREE.Vector3(...N[a].p), B = new THREE.Vector3(...N[b].p);
