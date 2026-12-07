@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rahul Choutapally — AI / ML Engineer · 3D</title>
+<meta name="description" content="Rahul Choutapally, AI / ML engineer. Explainable ML, computer vision on edge devices, and production data pipelines. 4 peer-reviewed papers, Best Paper Award at IEEE CARS 2024.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261206f">
+</head>
+<body>
+
+<canvas id="field" aria-hidden="true"></canvas>
+<canvas id="field3d" aria-hidden="true"></canvas>
+<div class="progress" id="progress"></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+<nav class="nav">
+  <a href="#top" class="brand"><img src="assets/rahul.jpg" alt=""><span>Rahul Choutapally</span></a>
+  <div class="nav-links">
+    <a href="#evidence">Work</a>
+    <a href="#experience">Experience</a>
+    <a href="#education">Education</a>
+    <a href="#toolkit">Toolkit</a>
+    <a href="#papers">Papers</a>
+    <a href="#honors">Honors</a>
+  </div>
+  <div class="nav-end">
+    <button type="button" class="snd" id="soundToggle" aria-pressed="true" aria-label="Mute sound"><span class="eq"><i></i><i></i><i></i><i></i></span><span class="snd-t">Sound on</span></button>
+    <a class="btn btn-warm btn-sm" href="#contact">Contact</a>
+  </div>
+</nav>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow reveal"><span class="live"></span>Open to AI / ML Engineer roles · Irvine, CA</p>
+      <h1 class="split">Rahul<br>Choutapally</h1>
+      <p class="role reveal">AI / ML Engineer</p>
+      <p class="lede reveal">I build machine-learning models that <b>explain their decisions</b> and <b>run where they're needed</b>: in a web service, in a data pipeline, or offline on a Raspberry Pi.</p>
+      <div class="cta reveal">
+        <a class="btn btn-warm" href="mailto:rchoutapally926@gmail.com">Email me</a>
+        <a class="btn btn-glass" href="assets/Rahul_Choutapally-Resume.pdf" target="_blank" rel="noopener">Resume ↓</a>
+        <a class="btn btn-glass" href="https://linkedin.com/in/rahul-choutapally" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn btn-glass" href="https://github.com/RahulChoutapally" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <dl class="facts reveal">
+        <div><dt>Now</dt><dd>PIMCO · AI BI Developer</dd></div>
+        <div><dt>Publications</dt><dd>4 peer-reviewed</dd></div>
+        <div><dt>Award</dt><dd>Best Paper · IEEE CARS ’24</dd></div>
+        <div><dt>M.S. CS</dt><dd>4.0 GPA</dd></div>
+      </dl>
+    </div>
+
+    <!-- the explainable prediction -->
+    <aside class="predict glass reveal tilt" aria-label="Playful explainable prediction about hiring Rahul">
+      <div class="p-head">
+        <span class="mono muted">explain(hire_decision, candidate="rahul")</span>
+        <span class="chip">SHAP-style</span>
+      </div>
+      <div class="p-score">
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="track"/><circle cx="60" cy="60" r="52" class="arc" id="arc"/></svg>
+          <span id="scoreNum">0.50</span>
+        </div>
+        <div>
+          <p class="verdict" id="verdict">Thinking…</p>
+          <p class="muted small">Starts at 0.50, then each factor adds or subtracts. Click a factor to see the evidence.</p>
+        </div>
+      </div>
+      <ol class="shap" id="shap"></ol>
+      <p class="p-foot mono">I build explainable classifiers, so this page explains itself. The weights are tongue-in-cheek; the evidence is real.</p>
+    </aside>
+  </section>
+
+  <!-- EVIDENCE -->
+  <section id="evidence" class="wrap section">
+    <header class="sec-head reveal">
+      <p class="kicker">01 · the evidence</p>
+      <h2>Work that shipped, with numbers.</h2>
+    </header>
+
+    <!-- Case: AniLarm -->
+    <article class="case glass reveal tilt" id="ev-edge">
+      <div class="case-copy">
+        <p class="case-tag">Edge AI · Computer vision · IEEE CAI 2025</p>
+        <h3>AniLarm: spotting animals under cars with a thermal camera</h3>
+        <p class="problem">Small animals can hide under a parked car, out of the driver's sight. The detector had to see them with a thermal camera and run offline on low-cost hardware.</p>
+        <ul class="built">
+          <li>Collected thermal image data; fine-tuned <b>EfficientNetB0</b> with transfer learning</li>
+          <li>Runs <b>fully on-device</b> on a Raspberry Pi with a Seek Thermal camera, sending Bluetooth audio alerts</li>
+          <li>Hardened against <b>NIST IR 8259A</b> (device auth, data protection) · <a class="inline" href="https://www.ndss-symposium.org/wp-content/uploads/SDIoTSec-54.pdf" target="_blank" rel="noopener">NDSS SDIoTSec 2025 ↗</a></li>
+        </ul>
+        <div class="metrics"><div><b>97.83%</b><span>accuracy</span></div><div><b>0</b><span>cloud calls</span></div><div><b>2</b><span>papers</span></div></div>
+        <div class="stack"><span>PyTorch / TF</span><span>EfficientNet</span><span>Raspberry Pi</span><span>Thermal imaging</span><span>IoT security</span></div>
+      </div>
+      <div class="case-demo">
+        <div class="demo-bar"><span>thermal view · illustration</span><span id="thermLabel" class="warm">scanning…</span></div>
+        <canvas id="thermal" width="320" height="200" aria-label="Animated thermal-camera illustration: move the cursor under the car to act as the animal"></canvas>
+        <div class="stage3d car3d" id="car3d"><canvas></canvas><div class="det" id="det"><span>small animal</span></div><div class="alert" id="alert">♪ Bluetooth alert sent</div><div class="hud">THERMAL · ON-DEVICE · EfficientNetB0</div></div>
+        <p class="demo-hint">Move your cursor on the ground to steer the warm animal under the car. Drag to orbit.</p>
+      </div>
+
+      <div class="proto">
+        <div class="proto-head">
+          <p class="kicker">the real prototype</p>
+          <p class="muted">Built and tested, not just simulated. Animated reconstruction of the device's workflow, from the IEEE CAI 2025 paper and NDSS SDIoTSec 2025 poster.</p>
+        </div>
+        <div class="proto-body">
+          <div class="proto-anim stage3d" id="proto3d">
+            <canvas></canvas>
+            <div class="labels"></div>
+            <div class="proto-hud"><span>animated reconstruction · drag to orbit</span><button type="button" class="replay" id="protoReplay">↻ Replay</button></div>
+          </div>
+          <ol class="steps" id="protoSteps">
+            <li data-t="1.0"><b>1</b><span>Tap “Run Animal Detection”</span></li>
+            <li data-t="1.6"><b>2</b><span>Thermal camera captures frames</span></li>
+            <li data-t="4.4"><b>3</b><span>EfficientNetB0 runs on the Pi</span></li>
+            <li data-t="6.8"><b>4</b><span>Bluetooth speaker sounds the alert</span></li>
+          </ol>
+        </div>
+      </div>
+    </article>
+
+    <!-- Case: PaciPhish -->
+    <article class="case glass reveal flip tilt" id="ev-xai">
+      <div class="case-copy">
+        <p class="case-tag">Explainable ML · Security · <span class="warm">Best Paper, IEEE CARS 2024</span></p>
+        <h3>PaciPhish: phishing detection that shows its reasoning</h3>
+        <p class="problem">Phishing links are made to look legitimate, and a bare “blocked” verdict doesn't help an analyst. The model had to be accurate and explain each decision.</p>
+        <ul class="built">
+          <li>End-to-end pipeline: preprocessing, <b>feature engineering</b>, training, <b>SHAP explanations</b></li>
+          <li>Deployed a <b>real-time web inference service</b>, adding WHOIS and HTML-content features to catch evasive phishing</li>
+          <li>Published at IEEE CARS 2024 (Best Paper) and IEEE CAI 2025</li>
+        </ul>
+        <div class="metrics"><div><b>99%</b><span>accuracy · precision · recall</span></div><div><b>96.87%</b><span>live web service</span></div></div>
+        <div class="stack"><span>scikit-learn</span><span>SHAP</span><span>Feature engineering</span><span>REST inference</span></div>
+      </div>
+      <div class="case-demo">
+        <div class="demo-bar"><span>try the idea · simplified</span><span id="urlVerdict">—</span></div>
+        <form id="urlForm" class="url-form" autocomplete="off">
+          <input id="urlIn" type="text" spellcheck="false" aria-label="URL to analyse" value="http://paypa1-secure-login.verify-account.xyz/update">
+        </form>
+        <div class="url-ex" id="urlEx">
+          <button>github.com/RahulChoutapally</button>
+          <button>http://192.168.4.20/@bank/signin</button>
+          <button>http://paypa1-secure-login.verify-account.xyz/update</button>
+        </div>
+        <ol class="feat" id="urlFeat"></ol>
+        <p class="demo-hint">Hand-weighted toy to show the idea of per-feature explanations. The published model learns its weights and also uses WHOIS and page content.</p>
+      </div>
+    </article>
+
+    <!-- Case: PIMCO -->
+    <article class="case glass reveal tilt" id="ev-data">
+      <div class="case-copy">
+        <p class="case-tag">Data engineering for ML · Finance · Current role</p>
+        <h3>PIMCO: the pipelines that feed the models</h3>
+        <p class="problem">Quant teams can only iterate as fast as their data arrives. Reporting was manual and the views were static.</p>
+        <ul class="built">
+          <li>Data models and <b>feature-extraction pipelines</b> for predictive analytics, shortening model-iteration cycles</li>
+          <li>Large-scale <b>Snowflake + SQL ETL</b> for high-volume financial datasets, tuned for speed and freshness</li>
+          <li>Python-automated Power BI reporting and a <b>React dashboard</b> over REST APIs for portfolio managers</li>
+        </ul>
+        <div class="metrics"><div><b>−35%</b><span>manual reporting</span></div><div><b>near-real-time</b><span>portfolio views</span></div></div>
+        <div class="stack"><span>Snowflake</span><span>SQL</span><span>Python</span><span>Power BI</span><span>React</span><span>REST</span></div>
+      </div>
+      <div class="case-demo">
+        <div class="demo-bar"><span>data flow</span><span class="warm">live</span></div>
+        <svg class="flow" viewBox="0 0 360 230" aria-label="Diagram: financial data flows through Snowflake ETL into feature pipelines, then to quant models and to automated reports and a React dashboard">
+          <defs>
+            <path id="f1" d="M60 60 H150"/><path id="f2" d="M210 60 H290"/><path id="f3" d="M180 82 V140"/>
+            <path id="f4" d="M180 162 C180 190 110 190 90 190"/><path id="f5" d="M180 162 C180 190 250 190 272 190"/>
+          </defs>
+          <g class="edges"><use href="#f1"/><use href="#f2"/><use href="#f3"/><use href="#f4"/><use href="#f5"/></g>
+          <g class="pkts">
+            <circle r="3"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion></circle>
+            <circle r="3"><animateMotion dur="1.6s" begin=".8s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion></circle>
+            <circle r="3"><animateMotion dur="1.4s" begin=".3s" repeatCount="indefinite"><mpath href="#f2"/></animateMotion></circle>
+            <circle r="3"><animateMotion dur="1.2s" begin=".5s" repeatCount="indefinite"><mpath href="#f3"/></animateMotion></circle>
+            <circle r="3"><animateMotion dur="1.8s" begin=".2s" repeatCount="indefinite"><mpath href="#f4"/></animateMotion></circle>
+            <circle r="3"><animateMotion dur="1.8s" begin="1s" repeatCount="indefinite"><mpath href="#f5"/></animateMotion></circle>
+          </g>
+          <g class="nodes">
+            <g transform="translate(8 40)"><rect width="52" height="40" rx="9"/><text x="26" y="25">data</text></g>
+            <g transform="translate(150 40)"><rect width="60" height="42" rx="9" class="hot"/><text x="30" y="20">Snowflake</text><text x="30" y="33" class="s">ETL · SQL</text></g>
+            <g transform="translate(290 40)"><rect width="62" height="40" rx="9"/><text x="31" y="19">quant</text><text x="31" y="31" class="s">models</text></g>
+            <g transform="translate(140 140)"><rect width="80" height="22" rx="7"/><text x="40" y="15">features</text></g>
+            <g transform="translate(8 176)"><rect width="82" height="30" rx="8"/><text x="41" y="13">Power BI</text><text x="41" y="25" class="s">−35% manual</text></g>
+            <g transform="translate(272 176)"><rect width="80" height="30" rx="8"/><text x="40" y="13">React</text><text x="40" y="25" class="s">dashboard</text></g>
+          </g>
+        </svg>
+        <div class="stage3d flow3d" id="flow3d"><canvas></canvas><div class="labels"></div></div>
+        <p class="demo-hint">Drag to look around the pipeline.</p>
+      </div>
+    </article>
+
+    <div class="mini-grid">
+      <article class="mini glass reveal tilt" id="ev-nlp">
+        <p class="case-tag">NLP · Retrieval · 2023</p>
+        <h3>GamersBot</h3>
+        <p>Question-answering chatbot: <b>BERT</b> for query classification and information retrieval over a video-game specifications dataset, served as a real-time Panel web app.</p>
+        <div class="stack"><span>BERT</span><span>Transformers</span><span>Panel</span></div>
+      </article>
+      <article class="mini glass reveal tilt" id="ev-swe">
+        <p class="case-tag">Software engineering · TCS</p>
+        <h3>21 enterprise apps, migrated</h3>
+        <p>Led the migration of <b>21 legacy applications</b> for APTIV to .NET/C#, improving system efficiency by <b>25%</b>, and was the go-to expert for their production issues.</p>
+        <div class="stack"><span>C# / .NET</span><span>Migration</span><span>Production support</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="wrap section">
+    <header class="sec-head reveal">
+      <p class="kicker">02 · experience</p>
+      <h2>Where I've worked.</h2>
+    </header>
+    <ol class="xp">
+      <li class="reveal"><span class="when">Jul 2025 — now</span><div><h3>AI Business Intelligence Developer</h3><p class="org">PIMCO · Newport Beach, CA</p><p>Feature-extraction and ETL pipelines in Snowflake/SQL feeding predictive analytics for quant teams; automated reporting (−35% manual effort); React dashboard over REST APIs.</p></div></li>
+      <li class="reveal"><span class="when">Aug — Dec 2024</span><div><h3>Graduate Research Assistant · Edge AI &amp; Computer Vision</h3><p class="org">University of the Pacific · Prof. Solomon Berhe</p><p>AniLarm: thermal-image animal detection at 97.83%, running offline on a Raspberry Pi; IoT security hardening per NIST IR 8259A.</p></div></li>
+      <li class="reveal"><span class="when">Jun — Dec 2024</span><div><h3>Graduate Research Assistant · Machine Learning</h3><p class="org">University of the Pacific · Prof. Tapadhir Das</p><p>PaciPhish: explainable phishing-URL detection at 99% accuracy, precision and recall (Best Paper, IEEE CARS 2024), plus a real-time web inference service.</p></div></li>
+      <li class="reveal"><span class="when">Nov 2020 — Aug 2022</span><div><h3>Systems Engineer</h3><p class="org">Tata Consultancy Services · Hyderabad</p><p>Led migration of 21 legacy enterprise apps to .NET/C# (+25% efficiency); subject-matter expert for production issues.</p></div></li>
+    </ol>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education" class="wrap section">
+    <header class="sec-head reveal">
+      <p class="kicker">03 · education</p>
+      <h2>Where I trained.</h2>
+    </header>
+    <div class="edu-line">
+      <article class="degree glass reveal tilt">
+        <div class="deg-top">
+          <span class="deg-badge">M.S.</span>
+          <div class="deg-when"><span>2024</span><span>Stockton, CA</span></div>
+        </div>
+        <h3>Computer Science</h3>
+        <p class="school">University of the Pacific</p>
+        <div class="gpa" style="--f:1">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="trk" cx="32" cy="32" r="27"/><circle class="val" cx="32" cy="32" r="27"/></svg>
+          <div><b>4.0<small> / 4.0</small></b><span>GPA</span></div>
+        </div>
+        <button type="button" class="deg-more" aria-expanded="false" aria-controls="msNotes"><span class="lbl">Show research &amp; honors</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="deg-collapse" id="msNotes"><div>
+          <ul class="deg-notes">
+          <li><span>Research</span><div>Graduate Research Assistant, Machine Learning · Prof. Tapadhir Das</div></li>
+          <li><span>Research</span><div>Graduate Research Assistant, Edge AI &amp; Computer Vision · Prof. Solomon Berhe</div></li>
+          <li><span>Built</span><div><a class="inline" href="#ev-xai">PaciPhish</a> → <a class="inline" href="#hon-paper">Best Paper, IEEE CARS 2024</a> · <a class="inline" href="#ev-edge">AniLarm</a> → IEEE CAI 2025</div></li>
+          <li><span>Honors</span><div><a class="inline" href="#hon-grad">MSCS Outstanding Graduate Award</a> · <a class="inline" href="#hon-pkp">Phi Kappa Phi</a></div></li>
+        </ul>
+        </div></div>
+      </article>
+      <article class="degree glass reveal tilt">
+        <div class="deg-top">
+          <span class="deg-badge">B.Tech</span>
+          <div class="deg-when"><span>2020</span><span>Hyderabad, India</span></div>
+        </div>
+        <h3>Computer Science &amp; Engineering</h3>
+        <p class="school">Keshav Memorial Institute of Technology</p>
+        <div class="gpa" style="--f:.802">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="trk" cx="32" cy="32" r="27"/><circle class="val" cx="32" cy="32" r="27"/></svg>
+          <div><b>8.02<small> / 10</small></b><span>GPA</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- TOOLKIT -->
+  <section id="toolkit" class="wrap section">
+    <header class="sec-head reveal">
+      <p class="kicker">04 · toolkit</p>
+      <h2>What I work with.</h2>
+    </header>
+    <div class="ring3d reveal" id="ring3d" aria-hidden="true"><div class="ring-rot"></div></div>
+    <div class="tool-grid">
+      <div class="tool glass reveal tilt"><h3>Machine learning</h3><p>Supervised classification · feature engineering · model evaluation · explainable AI (SHAP) · transfer learning &amp; fine-tuning</p></div>
+      <div class="tool glass reveal tilt"><h3>Deep learning &amp; NLP</h3><p>PyTorch · TensorFlow/Keras · CNNs (EfficientNet) · Transformers (BERT) · text classification · information retrieval</p></div>
+      <div class="tool glass reveal tilt"><h3>Deployment &amp; edge</h3><p>Real-time inference services · REST APIs · Raspberry Pi · on-device inference · IoT security</p></div>
+      <div class="tool glass reveal tilt"><h3>Data engineering</h3><p>Snowflake · SQL · ETL pipelines · Pandas · NumPy · scikit-learn · Power BI</p></div>
+      <div class="tool glass reveal tilt"><h3>Languages &amp; tools</h3><p>Python · SQL · Java · C++ · C# · JavaScript (React) · Git · Jupyter · Postman · MATLAB · Agile/Scrum</p></div>
+    </div>
+  </section>
+
+  <!-- PAPERS -->
+  <section id="papers" class="wrap section">
+    <header class="sec-head reveal">
+      <p class="kicker">05 · publications</p>
+      <h2>Peer-reviewed.</h2>
+    </header>
+    <ul class="papers">
+      <li class="reveal"><a href="https://doi.org/10.1109/CARS61786.2024.10778820" target="_blank" rel="noopener"><span class="venue">IEEE CARS 2024 <em>Best Paper</em></span><span class="ttl">PaciPhish: Intelligent and Interpretable Phishing URL Detection Framework</span><span class="arrow">↗</span></a></li>
+      <li class="reveal"><a href="https://doi.org/10.1109/CAI64502.2025.00133" target="_blank" rel="noopener"><span class="venue">IEEE CAI 2025</span><span class="ttl">AniLarm: AI for Small Animal Detection Under Cars Using Thermal Camera</span><span class="arrow">↗</span></a></li>
+      <li class="reveal"><a href="https://doi.org/10.1109/CAI64502.2025.00170" target="_blank" rel="noopener"><span class="venue">IEEE CAI 2025</span><span class="ttl">Web-Based Machine Learning Framework for Phishing URL Detection and Analysis</span><span class="arrow">↗</span></a></li>
+      <li class="reveal"><a href="https://www.ndss-symposium.org/wp-content/uploads/SDIoTSec-54.pdf" target="_blank" rel="noopener"><span class="venue">NDSS SDIoTSec 2025</span><span class="ttl">Poster: Securing Edge Devices in IoT: Applying NIST IR 8259A to a Real-time Animal Detection System</span><span class="arrow">↗</span></a></li>
+    </ul>
+  </section>
+
+  <!-- HONORS -->
+  <section id="honors" class="wrap section">
+    <header class="sec-head reveal">
+      <p class="kicker">06 · honors &amp; awards</p>
+      <h2>Recognized for the work.</h2>
+    </header>
+    <div class="honors">
+      <article id="hon-paper" class="honor glass reveal tilt">
+        <div class="medal" aria-hidden="true"><div class="coin"><span class="face front"><b>★</b><small>2024</small></span><span class="face back"><b>IEEE</b><small>CARS</small></span></div></div>
+        <p class="h-meta">IEEE CARS · Oct 2024</p>
+        <h3>Best Paper Award</h3>
+        <p class="h-sub">Technical Contribution</p>
+        <p>Awarded for <b>PaciPhish</b>, an intelligent and interpretable phishing-URL detection framework with SHAP explanations.</p>
+        <a class="h-link" href="https://doi.org/10.1109/CARS61786.2024.10778820" target="_blank" rel="noopener">Read the paper ↗</a>
+      </article>
+      <article id="hon-grad" class="honor glass reveal tilt">
+        <div class="medal" aria-hidden="true"><div class="coin"><span class="face front"><b>M.S.</b><small>2025</small></span><span class="face back"><b>4.0</b><small>GPA</small></span></div></div>
+        <p class="h-meta">University of the Pacific · 2025</p>
+        <h3>MSCS Outstanding Graduate Award</h3>
+        <p class="h-sub">M.S. Computer Science</p>
+        <p>Recognized as an outstanding graduate of the M.S. Computer Science program, completed with a <b>4.0 / 4.0 GPA</b>.</p>
+      </article>
+      <article id="hon-pkp" class="honor glass reveal tilt">
+        <div class="medal" aria-hidden="true"><div class="coin"><span class="face front logo"><img src="assets/phi-kappa-phi-logo.png" alt=""></span><span class="face back"><b>ΦΚΦ</b><small>member</small></span></div></div>
+        <p class="h-meta">Honor society</p>
+        <h3>Phi Kappa Phi</h3>
+        <p class="h-sub">Elected member</p>
+        <p>Elected to the <b>Honor Society of Phi Kappa Phi</b>, the all-discipline collegiate honor society.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="wrap section">
+    <div class="contact glass reveal tilt">
+      <img src="assets/rahul.jpg" alt="Rahul Choutapally" class="face">
+      <h2>Prediction confirmed?<br><span class="warm">Let's talk.</span></h2>
+      <p>Open to AI / ML engineer roles: applied ML, computer vision and edge AI, explainable ML, and ML data platforms.</p>
+      <div class="cta">
+        <a class="btn btn-warm" href="mailto:rchoutapally926@gmail.com">rchoutapally926@gmail.com</a>
+        <a class="btn btn-glass" href="assets/Rahul_Choutapally-Resume.pdf" target="_blank" rel="noopener">Resume ↓</a>
+        <a class="btn btn-glass" href="https://linkedin.com/in/rahul-choutapally" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn btn-glass" href="https://github.com/RahulChoutapally" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+    <footer class="foot"><span>© 2026 Rahul Choutapally</span><span>Irvine, CA</span></footer>
+  </section>
+</main>
+
+<script src="app.js?v=20261206f"></script>
+<script src="fx.js?v=20261206f"></script>
+<script src="sound.js?v=20261206f"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="scene3d.js?v=20261206f"></script>
+</body>
+</html>
