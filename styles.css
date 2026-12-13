@@ -582,3 +582,5 @@ html, body { overflow-x: clip; }
 /* two links on one honors card (paper + award certificate) */
 .h-links { margin-top: auto; padding-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .h-links .h-link { margin-top: 0; padding-top: 0; }
+/* honors coins stay still, logo side facing out (no flip) */
+.coin, .honor:hover .coin { animation: none; transform: none; }

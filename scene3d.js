@@ -306,8 +306,8 @@ function groundHit(e, s, plane) {
       if (st.group || st.building) return; st.building = true;
       const pos = new Float32Array(N * 3), from = new Float32Array(N * 3), lum = new Float32Array(N).fill(.5), rr = new Float32Array(N);
       for (let i = 0; i < N; i++) rr[i] = rnd();
-      // one shape per section: Work, Experience, Education, Toolkit, Papers, Honors, Contact
-      const SH = [network(), torusKnot(), gradCap(), gearCode(), pages(), star(), orb()], B = SH[0];
+      // one shape per section, in page order: Papers, Honors, Work, Experience, Education, Toolkit, Contact
+      const SH = [pages(), star(), network(), torusKnot(), gradCap(), gearCode(), orb()], B = SH[0];
       const wpos = new Float32Array(N * 3), wfrom = new Float32Array(N * 3), wval = new Float32Array(N);
       beeswarm(wpos, wfrom, wval);
       st.hasFace = await samplePortrait(pos, from, lum);
@@ -364,7 +364,7 @@ function groundHit(e, s, plane) {
             float w1 = ease((uProg - 1.) * 1.35 - stg), w2 = ease((uProg - 2.) * 1.35 - stg), w3 = ease((uProg - 3.) * 1.35 - stg),
                   w4 = ease((uProg - 4.) * 1.35 - stg), w5 = ease((uProg - 5.) * 1.35 - stg), w6 = ease((uProg - 6.) * 1.35 - stg);
             vec3 sh = mix(mix(mix(mix(mix(mix(aS0, aS1, w1), aS2, w2), aS3, w3), aS4, w4), aS5, w5), aS6, w6);
-            float sc = w2 * (1. - w3);   // so does the cap, so the board reads as a diamond from above
+            float sc = w4 * (1. - w5);   // so does the cap, so the board reads as a diamond from above
             float inMotion = s1 * (1. - s1) + w1 * (1. - w1) + w2 * (1. - w2) + w3 * (1. - w3) + w4 * (1. - w4) + w5 * (1. - w5) + w6 * (1. - w6);
             sh = rotY(inMotion * 2.2 * (aR - .5)) * sh;
             float t = uTime * .6;
@@ -417,7 +417,7 @@ function groundHit(e, s, plane) {
     };
     addEventListener('resize', () => { slot = null; });
     // scroll → morph progress: hold each section's shape, morph to the next in the last part of the section
-    const keys = ['#evidence', '#experience', '#education', '#toolkit', '#papers', '#honors', '#contact'];
+    const keys = ['#papers', '#honors', '#evidence', '#experience', '#education', '#toolkit', '#contact'];
     const progress = () => {
       const y = scrollY + innerHeight * .45;
       const tops = [0, ...keys.map(k => { const el = document.querySelector(k); return el ? el.getBoundingClientRect().top + scrollY : 1e9; })];
@@ -463,9 +463,9 @@ function groundHit(e, s, plane) {
       u.uSOff.value.set(0, 0, -D);
       st.prog += (progress() - st.prog) * (1 - Math.pow(.02, dt));
       u.uProg.value = st.prog;
-      // per-shape size: Work, Experience and Papers sit behind big glass panels, so their shapes
+      // per-shape size (page order): Papers, Work and Experience sit behind big glass panels, so their shapes
       // are large enough to spill past them; Education, Toolkit, Honors and Contact keep the smaller size
-      const BIG = [1, 1, 0, 0, 1, 0, 0], k = Math.min(6, Math.max(0, st.prog - 1)), k0 = Math.floor(k), k1 = Math.min(6, k0 + 1);
+      const BIG = [1, 0, 1, 1, 0, 0, 0], k = Math.min(6, Math.max(0, st.prog - 1)), k0 = Math.floor(k), k1 = Math.min(6, k0 + 1);
       const big = BIG[k0] + (BIG[k1] - BIG[k0]) * (k - k0);
       const fitW = 2 * halfW / 5.2; // narrow / portrait screens: keep shapes within the screen width
       u.uSScale.value = Math.min(innerWidth < 1200 ? .62 + big * .23 : .72 + big * .4, fitW * (big ? 1.12 : .92));
