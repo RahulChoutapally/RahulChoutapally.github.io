@@ -45,8 +45,12 @@
 
   /* scroll progress */
   const bar = document.getElementById('progress');
-  const onScroll = () => { const max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`; };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  // page height is measured on resize only, so scrolling never forces a layout
+  let maxScroll = 1;
+  const measure = () => { maxScroll = document.documentElement.scrollHeight - innerHeight; onScroll(); };
+  const onScroll = () => { bar.style.transform = `scaleX(${maxScroll > 0 ? Math.min(1, scrollY / maxScroll) : 0})`; };
+  addEventListener('scroll', onScroll, { passive: true });
+  new ResizeObserver(measure).observe(document.body); measure();
 
   if (!fine || reduce) return; // pointer effects only on desktop pointers
 
@@ -61,9 +65,12 @@
     cur.classList.toggle('link', !!t.closest('a, button, [role="button"], input'));
     cur.classList.toggle('grab', !!t.closest('.stage3d, .ring3d'));
   });
-  (function follow() {
-    cx += (tx - cx) * .22; cy += (ty - cy) * .22;
-    cur.style.transform = `translate(${cx}px, ${cy}px)`;
+  // time-based easing: the cursor trails the same way at 30, 60 or 144 fps
+  let lastF = performance.now();
+  (function follow(now = lastF) {
+    const k = 1 - Math.pow(.78, Math.min(.1, (now - lastF) / 1000) * 60); lastF = now;
+    cx += (tx - cx) * k; cy += (ty - cy) * k;
+    cur.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`;
     requestAnimationFrame(follow);
   })();
 
@@ -117,9 +124,11 @@
   host.addEventListener('pointermove', e => { if (!drag) return; const d = (e.clientX - drag.x) * .25; angle += d; vel = d; drag.x = e.clientX; });
   const end = () => { drag = null; };
   host.addEventListener('pointerup', end); host.addEventListener('pointercancel', end);
-  (function spin() {
+  let lastS = performance.now();
+  (function spin(now = lastS) {
+    const f60 = Math.min(.1, (now - lastS) / 1000) * 60; lastS = now; // frames' worth of time at 60 fps
     if (visible) {
-      if (!drag) { vel += ((reduce ? 0 : -.09) - vel) * .03; angle += vel; }
+      if (!drag) { vel += ((reduce ? 0 : -.09) - vel) * (1 - Math.pow(.97, f60)); angle += vel * f60; }
       rot.style.transform = `translateZ(-${R}px) rotateX(-5deg) rotateY(${angle}deg)`;
       chips.forEach(c => {
         const f = Math.cos((c.a + angle) * Math.PI / 180);
@@ -131,23 +140,82 @@
   })();
 })();
 
-/* prototype lightbox */
+/* image preview: the card grows out of the link that was clicked and shrinks back into it on close */
 (() => {
   const dlg = document.getElementById('lightbox'); if (!dlg) return;
-  const img = dlg.querySelector('img'), cap = dlg.querySelector('p');
-  document.querySelectorAll('.shot').forEach(fig => {
-    fig.tabIndex = 0; fig.setAttribute('role', 'button');
-    const open = () => {
-      const i = fig.querySelector('img');
-      img.src = fig.dataset.full; img.alt = i.alt;
-      cap.innerHTML = fig.querySelector('figcaption').innerHTML;
-      dlg.showModal();
-    };
-    fig.addEventListener('click', open);
-    fig.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-  });
-  dlg.querySelector('.lb-close').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  const card = dlg.querySelector('.lb-card'), img = dlg.querySelector('img'), cap = dlg.querySelector('figcaption');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dots = dlg.querySelector('.lb-dots'), frame = dlg.querySelector('.lb-frame');
+  let src = null, busy = false, items = [], at = 0;
+  const show = i => { at = (i + items.length) % items.length; img.src = items[at][0]; img.alt = items[at][1].replace(/<[^>]+>/g, ''); cap.innerHTML = items[at][1];
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === at)); };
+  // gallery: slide the next photo in from the side it comes from
+  async function go(dir) {
+    if (busy || items.length < 2) return; busy = true;
+    const next = items[(at + dir + items.length) % items.length][0];
+    const pre = new Image(); pre.src = next; try { await pre.decode(); } catch (e) {}
+    if (!still) await frame.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * 40}px)`, opacity: 0 }], { duration: 180, easing: 'ease-in' }).finished;
+    show(at + dir);
+    try { await img.decode(); } catch (e) {}
+    if (!still) await frame.animate([{ transform: `translateX(${dir * 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished;
+    busy = false;
+  }
+  // transform that places the card's centre on the link, at the link's width
+  const toLink = () => {
+    const r = src.getBoundingClientRect(), c = card.getBoundingClientRect();
+    const s = Math.max(.05, r.width / c.width);
+    return `translate(${(r.left + r.width / 2 - (c.left + c.width / 2)).toFixed(1)}px, ${(r.top + r.height / 2 - (c.top + c.height / 2)).toFixed(1)}px) scale(${s.toFixed(3)})`;
+  };
+  async function open(a) {
+    if (busy || dlg.open) return;
+    busy = true; src = a;
+    items = [[a.getAttribute('href'), a.dataset.lb], ...(a.dataset.more ? JSON.parse(a.dataset.more) : [])];
+    dots.innerHTML = items.length > 1 ? items.map(() => '<i></i>').join('') : '';
+    dlg.classList.toggle('multi', items.length > 1);
+    show(0);
+    try { await img.decode(); } catch (e) {}
+    dlg.classList.remove('closing');
+    dlg.showModal();
+    a.classList.add('lb-src');
+    if (still) { busy = false; return; }
+    const from = toLink();
+    card.animate([
+      { transform: from, opacity: .35, filter: 'blur(4px) brightness(1.6)', borderRadius: '40px' },
+      { opacity: 1, offset: .3 },
+      { transform: 'none', opacity: 1, filter: 'blur(0) brightness(1)', borderRadius: '20px' }
+    ], { duration: 680, easing: 'cubic-bezier(.16,.9,.24,1)' }).finished.finally(() => { busy = false; });
+    card.classList.remove('shine'); void card.offsetWidth; card.classList.add('shine');
+  }
+  async function close() {
+    if (busy || !dlg.open) return;
+    busy = true;
+    dlg.classList.add('closing');
+    if (!still) {
+      await card.animate([
+        { transform: 'none', opacity: 1, filter: 'blur(0) brightness(1)', borderRadius: '20px' },
+        { opacity: 1, offset: .65 },
+        { transform: toLink(), opacity: 0, filter: 'blur(4px) brightness(1.6)', borderRadius: '40px' }
+      ], { duration: 520, easing: 'cubic-bezier(.55,0,.75,.35)' }).finished.catch(() => {});
+    }
+    dlg.close(); dlg.classList.remove('closing');
+    src.classList.remove('lb-src');
+    if (!still) { src.classList.remove('lb-land'); void src.offsetWidth; src.classList.add('lb-land'); } // the link "catches" it
+    busy = false;
+  }
+  document.querySelectorAll('a[data-lb]').forEach(a => a.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; // still lets people open it in a new tab
+    e.preventDefault(); open(a);
+  }));
+  dlg.addEventListener('cancel', e => { e.preventDefault(); close(); }); // Esc
+  dlg.querySelector('.lb-close').addEventListener('click', close);
+  dlg.querySelector('.lb-nav.prev').addEventListener('click', () => go(-1));
+  dlg.querySelector('.lb-nav.next').addEventListener('click', () => go(1));
+  dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); });
+  let sx = null; // swipe on touch screens
+  frame.addEventListener('pointerdown', e => { sx = e.clientX; });
+  frame.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 40) go(e.clientX < sx ? 1 : -1); sx = null; });
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+  dlg.addEventListener('close', () => { if (src) src.classList.remove('lb-src'); });
 })();
 
 /* education: expandable research & honors */

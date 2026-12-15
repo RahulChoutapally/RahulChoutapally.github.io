@@ -57,7 +57,7 @@
   const FACTORS = [
     ['Best Paper Award', 'IEEE CARS 2024 · PaciPhish', 0.12, '#ev-xai'],
     ['Ships ML to the edge', 'AniLarm · 97.83% on a Raspberry Pi', 0.09, '#ev-edge'],
-    ['Production data pipelines', 'PIMCO · Snowflake, SQL, Python', 0.07, '#ev-data'],
+    ['Production data pipelines', 'PIMCO · Power BI, Snowflake, SQL', 0.07, '#ev-data'],
     ['4 peer-reviewed papers', 'IEEE CARS · IEEE CAI ×2 · NDSS', 0.07, '#papers'],
     ['Explainable by default', 'SHAP in PaciPhish', 0.06, '#ev-xai'],
     ['4.0 GPA, M.S. CS', 'Outstanding Graduate Award 2025', 0.04, '#toolkit'],

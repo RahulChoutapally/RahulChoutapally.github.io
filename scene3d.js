@@ -11,6 +11,19 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = innerWidth < 700;
 const fine = matchMedia('(pointer: fine)').matches;
 
+/* ---------- adaptive quality ----------
+   tier 2 = full, 1 = reduced, 0 = low-power. Weak hardware starts at 1; the main loop watches the frame rate
+   and steps down (never up) when a machine can't keep up, so 30 fps laptops get a lighter page instead of a stutter.
+   The tier reached is kept for the rest of the browsing session (a one-off slow moment doesn't downgrade future visits). */
+const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+let tier = Math.min(weak || small ? 1 : 2, +(sessionStorage.getItem('eh-tier') ?? 2));
+if (!(tier >= 0)) tier = 2;
+// only the internal render resolution changes between tiers: every particle, shape and animation stays the same
+// (point sizes are scaled by the pixel ratio, so dots look the same size at any tier)
+const PR = () => Math.min(devicePixelRatio || 1, small ? 1.5 : 2, [1, 1.5, 2][tier]);
+const markTier = () => { document.documentElement.classList.toggle('lite0', tier === 0); };
+markTier();
+
 // bail out quietly if WebGL is unavailable → 2D fallbacks stay
 const probe = document.createElement('canvas');
 if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no webgl');
@@ -49,7 +62,7 @@ float snoise(vec2 v){
 const scenes = [];
 function stage(canvas, container, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
+  renderer.setPixelRatio(PR());
   const s = { renderer, container, visible: true, update: null, camera: null, scene: new THREE.Scene(), w: 1, h: 1 };
   const fit = () => {
     const r = container.getBoundingClientRect();
@@ -324,6 +337,10 @@ function groundHit(e, s, plane) {
       SH.forEach((a, i) => g.setAttribute('aS' + i, new THREE.BufferAttribute(a, 3)));
       g.setAttribute('aLS', new THREE.BufferAttribute(ls, 2));
       g.setAttribute('aR', new THREE.BufferAttribute(rr, 1));
+      // draw order is shuffled, so drawing only part of the cloud still covers every shape evenly
+      const order = new Uint32Array(N); for (let i = 0; i < N; i++) order[i] = i;
+      for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+      g.setIndex(new THREE.BufferAttribute(order, 1));
       st.mat = new THREE.ShaderMaterial({
         // pure additive (colour and alpha), so particles that are faded out leave the page untouched
         transparent: true, depthWrite: false, depthTest: false,
@@ -418,10 +435,17 @@ function groundHit(e, s, plane) {
     addEventListener('resize', () => { slot = null; });
     // scroll → morph progress: hold each section's shape, morph to the next in the last part of the section
     const keys = ['#papers', '#honors', '#evidence', '#experience', '#education', '#toolkit', '#contact'];
+    // section positions are measured when the layout changes, not every frame (per-frame layout reads stall slow machines)
+    let tops = null, pageH = 0;
+    const measure = () => {
+      tops = [0, ...keys.map(k => { const el = document.querySelector(k); return el ? el.getBoundingClientRect().top + scrollY : 1e9; })];
+      pageH = document.documentElement.scrollHeight;
+    };
+    new ResizeObserver(() => { tops = null; slot = null; }).observe(document.body);
     const progress = () => {
+      if (!tops) measure();
       const y = scrollY + innerHeight * .45;
-      const tops = [0, ...keys.map(k => { const el = document.querySelector(k); return el ? el.getBoundingClientRect().top + scrollY : 1e9; })];
-      if (scrollY >= document.documentElement.scrollHeight - innerHeight - 4) return tops.length - 1; // page bottom: final shape
+      if (scrollY >= pageH - innerHeight - 4) return tops.length - 1; // page bottom: final shape
       if (y < tops[1]) return Math.min(1, scrollY / (innerHeight * .75)); // hero: portrait → network as the hero scrolls away
       // each section holds its shape; the morph to the next is centred on the section boundary (works for short sections too)
       let p = 1;
@@ -441,7 +465,7 @@ function groundHit(e, s, plane) {
       let cxPx = innerWidth / 2 + 600 + gutter / 2, hPx = Math.min(innerHeight * .6, gutter * 1.02), cyPx = innerHeight * .45 - scrollY;
       let face = innerWidth >= WIDE;
       if (innerWidth <= 1020) { // single-column hero: fit the portrait beside the name
-        if (!slot || ++slotN % 30 === 0) slot = heroSlot();
+        if (!slot) slot = heroSlot();
         if (slot) {
           const w = slot.right - slot.left, h = slot.bot - slot.top;
           hPx = Math.min(h * 1.08, w / .8); cxPx = (slot.left + slot.right) / 2; cyPx = (slot.top + slot.bot) / 2 - scrollY;
@@ -474,8 +498,9 @@ function groundHit(e, s, plane) {
       u.uTilt.value = .35 + (ptr ? (ptr.clientY / innerHeight - .5) * .3 : 0);
       u.uIn.value = reduce ? 1 : Math.min(1, (t - st.t0) / 2.8);
       u.uTime.value = reduce ? 0 : t;
-      u.uPx.value = Math.max(1.1, hPx / 340) * Math.min(devicePixelRatio || 1, 2);
-      u.uDpr.value = Math.min(devicePixelRatio || 1, 2);
+      const pr = s.renderer.getPixelRatio();
+      u.uPx.value = Math.max(1.1, hPx / 340) * pr;
+      u.uDpr.value = pr;
       u.uDim.value = 1;
       if (ptr) st.mouse.lerp(new THREE.Vector2((ptr.clientX / innerWidth * 2 - 1) * halfW, -(ptr.clientY / innerHeight * 2 - 1) * halfH), 1 - Math.pow(.001, dt));
     };
@@ -488,6 +513,7 @@ function groundHit(e, s, plane) {
     if (p) { target.set(p.x, 0, p.z); lastMove = performance.now() / 1000; }
   }, { passive: true });
   s.update = (t, dt) => {
+    mat.uniforms.uPx.value = s.renderer.getPixelRatio();
     mat.uniforms.uTime.value = reduce ? 0 : t;
     mat.uniforms.uMouse.value.lerp(target, 1 - Math.pow(.002, dt));
     const heatT = t - lastMove < 1.6 ? 1 : 0;
@@ -624,9 +650,9 @@ function thermalMat(base, hot = 0, extra = '') {
   const N = {
     data:     { p: [-3.3,  .9,  0],   t: 'data',      s: 'financial' },
     snow:     { p: [-1.0,  .9,  .5],  t: 'Snowflake', s: 'ETL · SQL', hot: true },
-    quant:    { p: [ 2.3, 1.5, -.5],  t: 'quant',     s: 'models' },
-    features: { p: [  .3, -.4,  .7],  t: 'features',  s: 'extraction' },
-    pbi:      { p: [-2.3, -1.8,  .2], t: 'Power BI',  s: '−35% manual' },
+    quant:    { p: [ 2.3, 1.5, -.5],  t: 'portfolio', s: 'managers' },
+    features: { p: [  .3, -.4,  .7],  t: 'data model', s: 'Power BI datasets' },
+    pbi:      { p: [-2.3, -1.8,  .2], t: 'Power BI',  s: 'reports' },
     react:    { p: [ 2.5, -1.6,  .3], t: 'React app', s: 'REST · XMLA' },
   };
   const labels = box.querySelector('.labels');
@@ -641,7 +667,8 @@ function thermalMat(base, hot = 0, extra = '') {
     const el = document.createElement('div'); el.className = 'lab' + (n.hot ? ' hot' : '');
     el.innerHTML = `<b>${n.t}</b><span>${n.s}</span>`; labels.appendChild(el); n.el = el;
   });
-  const E = [['data', 'snow'], ['snow', 'quant'], ['snow', 'features'], ['features', 'pbi'], ['pbi', 'react'], ['features', 'quant']];
+  // financial data → Snowflake ETL → data model → Power BI reports + custom React dashboards (XMLA / REST) → portfolio managers
+  const E = [['data', 'snow'], ['snow', 'features'], ['features', 'pbi'], ['features', 'react'], ['pbi', 'quant'], ['react', 'quant']];
   const packetGeo = new THREE.SphereGeometry(.055, 12, 10), packetMat = new THREE.MeshBasicMaterial({ color: 0xf2cf92 });
   const flows = E.map(([a, b], i) => {
     const A = new THREE.Vector3(...N[a].p), B = new THREE.Vector3(...N[b].p);
@@ -917,13 +944,22 @@ function thermalMat(base, hot = 0, extra = '') {
 }
 
 /* ---------- one loop for every stage ---------- */
-let last = performance.now(), T = 0;
+let last = performance.now(), T = 0, fT = 0, fN = 0, warm = 0;
+function setTier(t) {
+  tier = t; sessionStorage.setItem('eh-tier', t); markTier();
+  scenes.forEach(s => { s.renderer.setPixelRatio(PR()); s.fit(); });
+}
 function loop(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; T += dt;
   for (const s of scenes) {
     if (!s.visible || !s.update) continue;
     s.update(T, dt);
     s.renderer.render(s.scene, s.camera);
+  }
+  // frame-rate watch: skip the first seconds (loading) and long gaps (hidden tab), then judge every ~2.5 s
+  if (raw < .25 && document.visibilityState === 'visible' && (warm += raw) > 3) {
+    fT += raw; fN++;
+    if (fT > 2.5) { if (fN / fT < 45 && tier > 0) { setTier(tier - 1); warm = 1.5; } fT = 0; fN = 0; }
   }
   requestAnimationFrame(loop);
 }

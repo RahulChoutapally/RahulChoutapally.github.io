@@ -584,3 +584,82 @@ html, body { overflow-x: clip; }
 .h-links .h-link { margin-top: 0; padding-top: 0; }
 /* honors coins stay still, logo side facing out (no flip) */
 .coin, .honor:hover .coin { animation: none; transform: none; }
+/* adaptive quality (set by scene3d.js on machines that can't hold the frame rate): same frosted look,
+   slightly smaller blur radius, which is much cheaper for the GPU to recompute every frame */
+html.lite0 .glass, html.lite0 .glass.panel, html.lite0 .nav { backdrop-filter: blur(10px) saturate(1.1); -webkit-backdrop-filter: blur(10px) saturate(1.1); }
+html.lite0 .btn-glass, html.lite0 .eyebrow { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+/* sound equalizer: animate a transform instead of height, so it never triggers layout (identical look) */
+.snd .eq i { height: 12px; transform-origin: 50% 100%; transform: scaleY(.25); transition: transform .3s; }
+.snd.on .eq i { animation-name: eqS; }
+@keyframes eqS { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .snd.on .eq i { animation: none; transform: scaleY(.67); } }
+/* stacked paper rows (narrow screens): keep the Read / ↗ pill its natural width instead of stretching */
+.papers .paper .p-acts { justify-self: start; width: max-content; }
+/* award badge under the venue on wide rows, so it reads as two clean lines */
+@media (min-width: 901px) { .papers .venue em { display: block; margin: 4px 0 0; } }
+/* publisher / venue highlighted rather than dimmed */
+.papers .venue { color: var(--ink); font-weight: 500; letter-spacing: .02em; }
+/* publisher chips: warm tinted pill so the venue reads as a highlight, award as a solid amber badge */
+.papers .venue { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: inherit; font-weight: 400; }
+.papers .venue .pub { font: 600 12px var(--mono); letter-spacing: .04em; color: #f4c48b; padding: 4px 10px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(232,162,90,.2), rgba(232,162,90,.08)); border: 1px solid rgba(232,162,90,.42);
+  box-shadow: inset 0 1px 0 rgba(255,220,180,.12), 0 0 18px -6px rgba(232,162,90,.5); white-space: nowrap; }
+.papers .venue em { display: inline-flex; align-items: center; gap: 5px; margin: 0; font: 600 11.5px var(--mono); letter-spacing: .03em;
+  color: #1a130c; padding: 4px 10px 4px 8px; border-radius: 999px; background: linear-gradient(180deg, #f2b86f, #d98f45);
+  box-shadow: 0 0 20px -6px rgba(232,162,90,.7); white-space: nowrap; }
+.papers .venue em svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.papers .paper:hover .venue .pub { border-color: rgba(232,162,90,.7); }
+@media (min-width: 901px) { .papers .venue { flex-direction: column; align-items: flex-start; } .papers .venue em { display: inline-flex; margin: 0; } }
+/* award previews: photos aren't on white paper, so no white backing */
+.lightbox img { background: #141210; max-height: 80vh; object-fit: contain; }
+/* ---------- image preview (award certificates, trophies) ---------- */
+.lightbox { max-width: min(1100px, 94vw); max-height: 94vh; animation: none !important; }
+.lightbox[open] { animation: none; }
+.lightbox::backdrop { background: radial-gradient(ellipse at 50% 45%, rgba(40,28,16,.72), rgba(6,5,4,.92)); backdrop-filter: blur(10px) saturate(.8); -webkit-backdrop-filter: blur(10px) saturate(.8); animation: lbFade .45s ease both; }
+.lightbox.closing::backdrop { animation: lbFadeOut .5s ease both; }
+@keyframes lbFade { from { opacity: 0; } }
+@keyframes lbFadeOut { to { opacity: 0; } }
+.lb-card { position: relative; margin: 0; padding: 12px 12px 0; border-radius: 20px; transform-origin: 50% 50%; will-change: transform;
+  background: linear-gradient(180deg, rgba(48,38,28,.9), rgba(22,19,16,.94)); border: 1px solid rgba(232,162,90,.35);
+  box-shadow: 0 40px 120px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.03) inset, 0 0 80px -30px rgba(232,162,90,.55); }
+.lb-frame { position: relative; overflow: hidden; border-radius: 12px; }
+.lightbox .lb-frame img { display: block; max-width: 100%; max-height: 76vh; width: auto; margin: 0 auto; border: 0; border-radius: 12px; background: #141210; }
+/* a warm light sweeps across the image once it lands */
+.lb-frame::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,214,160,.28) 50%, transparent 65%); transform: translateX(-100%); }
+.lb-card.shine .lb-frame::after { animation: lbShine 1.1s .45s cubic-bezier(.3,.6,.3,1) both; }
+@keyframes lbShine { 0% { opacity: 1; transform: translateX(-100%); } 100% { opacity: 1; transform: translateX(100%); } }
+.lb-card figcaption { padding: 12px 6px 14px; text-align: center; font: 500 13px var(--mono); letter-spacing: .02em; color: var(--ink-2); }
+.lb-card figcaption b { color: #f4c48b; font-weight: 600; }
+.lb-card .lb-close { top: -15px; right: -15px; z-index: 2; background: linear-gradient(180deg, #f2b86f, #d98f45); color: #1a130c; border: 0; font-weight: 700;
+  box-shadow: 0 6px 20px -4px rgba(232,162,90,.6); transition: transform .2s; }
+.lb-card .lb-close:hover { transform: rotate(90deg) scale(1.08); }
+/* the source link stays lit while its preview is open, then pulses as the card returns into it */
+.h-link.lb-src { color: var(--hot); text-shadow: 0 0 14px rgba(232,162,90,.8); }
+.h-link.lb-land { animation: lbLand .9s ease-out; }
+@keyframes lbLand { 0% { color: #fff3e0; text-shadow: 0 0 22px rgba(255,190,120,1), 0 0 40px rgba(232,162,90,.8); } 100% { text-shadow: 0 0 0 transparent; } }
+@media (max-width: 600px) { .lb-card { padding: 8px 8px 0; } .lb-card .lb-close { top: -12px; right: -6px; } }
+/* gallery controls (only when a link has several photos) */
+.lb-nav { display: none; position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; border-radius: 50%; z-index: 2; cursor: pointer;
+  border: 1px solid rgba(232,162,90,.45); background: rgba(20,17,14,.62); color: #f4c48b; font-size: 26px; line-height: 1; padding-bottom: 3px;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background .2s, transform .2s; }
+.lb-nav.prev { left: 12px; } .lb-nav.next { right: 12px; }
+.lb-nav:hover { background: rgba(232,162,90,.9); color: #1a130c; transform: scale(1.08); }
+.lightbox.multi .lb-nav { display: grid; place-items: center; }
+.lb-dots { display: flex; justify-content: center; gap: 7px; margin: -4px 0 14px; }
+.lb-dots:empty { display: none; }
+.lb-dots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(232,162,90,.3); transition: width .3s, background .3s; }
+.lb-dots i.on { width: 22px; background: #e8a25a; }
+.lb-frame { touch-action: pan-y; }
+/* photo links (AniLarm talk) */
+.papers .paper .read.photos { border-left: 1px solid var(--line-2); }
+.ph-link { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 18px; padding: 7px 14px 7px 11px; border-radius: 999px; text-decoration: none;
+  font: 500 12.5px var(--mono); color: #f4c48b; border: 1px solid rgba(232,162,90,.4); background: linear-gradient(180deg, rgba(232,162,90,.16), rgba(232,162,90,.05));
+  transition: border-color .2s, background .2s, color .2s; }
+.ph-link:hover { color: var(--hot); border-color: rgba(232,162,90,.75); background: rgba(232,162,90,.2); }
+.ph-link svg, .papers .paper .read.photos svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+/* the clicked source stays lit / pulses on return, whatever kind of link it is */
+a[data-lb].lb-src { color: var(--hot); text-shadow: 0 0 14px rgba(232,162,90,.8); }
+a[data-lb].lb-land { animation: lbLand .9s ease-out; }
+.papers .paper .read.photos svg { stroke-linecap: round; }
+.sec-link { margin: 18px 0 0; }
