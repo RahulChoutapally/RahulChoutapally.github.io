@@ -663,3 +663,15 @@ a[data-lb].lb-src { color: var(--hot); text-shadow: 0 0 14px rgba(232,162,90,.8)
 a[data-lb].lb-land { animation: lbLand .9s ease-out; }
 .papers .paper .read.photos svg { stroke-linecap: round; }
 .sec-link { margin: 18px 0 0; }
+/* award button in the top-right corner of each honor card */
+.honor { position: relative; }
+.h-award { position: absolute; top: 26px; right: 24px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px 8px 11px; border-radius: 999px;
+  text-decoration: none; font: 600 12px var(--mono); letter-spacing: .02em; color: #1a130c; background: linear-gradient(180deg, #f2b86f, #d98f45);
+  box-shadow: 0 6px 22px -8px rgba(232,162,90,.75), inset 0 1px 0 rgba(255,235,205,.5); transition: transform .2s, box-shadow .2s, filter .2s; }
+.h-award svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.h-award:hover { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 10px 28px -8px rgba(232,162,90,.9), inset 0 1px 0 rgba(255,235,205,.5); }
+a[data-lb].h-award.lb-src { color: #1a130c; text-shadow: none; box-shadow: 0 0 0 3px rgba(232,162,90,.35), 0 0 30px rgba(232,162,90,.8); }
+a[data-lb].h-award.lb-land { animation: lbLandBtn .9s ease-out; }
+@keyframes lbLandBtn { 0% { box-shadow: 0 0 0 6px rgba(255,200,140,.55), 0 0 40px rgba(255,190,120,1); } 100% { box-shadow: 0 6px 22px -8px rgba(232,162,90,.75); } }
+@media (max-width: 1020px) { .h-award { top: 22px; right: 20px; } }
+@media (max-width: 520px) { .h-award { position: static; align-self: flex-start; margin: -4px 0 14px; } }
